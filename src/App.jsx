@@ -478,6 +478,7 @@ export default function App() {
               // 모바일 지도에서 마커 클릭 시 플로팅 바텀 카드 노출
             }}
             budgetLimit={budgetLimit}
+            isAdmin={isAdminMode}
           />
 
           {/* 모바일 지도 모드일 때 하단에 플로팅되는 선택된 식당 요약 카드 */}

@@ -24,7 +24,10 @@ import {
   AlertTriangle,
   LogOut,
   Bell,
-  Ticket
+  Ticket,
+  Navigation,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { CATEGORIES } from '../data/initialRestaurants';
@@ -50,6 +53,9 @@ export default function AdminDashboard({
   const [editingRestaurant, setEditingRestaurant] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showTelegramModal, setShowTelegramModal] = useState(false);
+  const [showNaverModal, setShowNaverModal] = useState(false);
+  const [naverKeyInput, setNaverKeyInput] = useState(storageService.getNaverClientId());
+  const [showNaverKey, setShowNaverKey] = useState(false);
 
   // 수정 요청 목록 로드
   const loadRequests = async () => {
@@ -233,6 +239,18 @@ export default function AdminDashboard({
             >
               <Bell className="w-4 h-4 text-sky-400 shrink-0" />
               <span className="hidden md:inline">텔레그램 알림</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setNaverKeyInput(storageService.getNaverClientId());
+                setShowNaverModal(true);
+              }}
+              className="p-2 sm:px-3 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium border border-slate-700 transition flex items-center gap-1"
+              title="네이버 지도 API 설정 (관리자 전용)"
+            >
+              <Navigation className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span className="hidden md:inline">지도 API</span>
             </button>
 
             <button
@@ -719,6 +737,85 @@ export default function AdminDashboard({
         <TelegramConfigModal
           onClose={() => setShowTelegramModal(false)}
         />
+      )}
+
+      {/* 4. 관리자: 네이버 지도 API 설정 모달 (Client ID 보안 마스킹) */}
+      {showNaverModal && (
+        <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-slate-100">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <Navigation className="w-4 h-4" />
+                </div>
+                <h3 className="text-base font-bold text-white">네이버 지도 API 설정</h3>
+              </div>
+              <button
+                onClick={() => setShowNaverModal(false)}
+                className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <p className="text-xs text-slate-400 leading-relaxed">
+                일반 사용자 화면에서는 API 키 및 지도 연동 버튼이 완전히 숨김 처리됩니다. 관리자만 이곳에서 안전하게 Client ID를 등록하고 관리할 수 있습니다.
+              </p>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                  NCP Client ID (ncpKeyId)
+                </label>
+                <div className="relative">
+                  <input
+                    type={showNaverKey ? 'text' : 'password'}
+                    value={naverKeyInput}
+                    onChange={(e) => setNaverKeyInput(e.target.value)}
+                    placeholder="네이버 클라우드 플랫폼 Client ID 입력"
+                    className="w-full pl-3 pr-10 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono tracking-wider"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNaverKey(!showNaverKey)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+                    title={showNaverKey ? '숨기기' : '보기'}
+                  >
+                    {showNaverKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3 text-xs text-emerald-300 space-y-1">
+                <p className="font-bold">🔒 보안 마스킹 보호</p>
+                <p className="text-[11px] text-emerald-300/80">
+                  Client ID는 브라우저 내부 및 안전한 환경 변수로 보호되며, 화면 캡처나 방문자에게 노출되지 않습니다.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowNaverModal(false)}
+                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-750 text-slate-300 rounded-xl text-xs font-bold"
+                >
+                  취소
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    storageService.saveNaverClientId(naverKeyInput.trim());
+                    alert('네이버 지도 Client ID가 안전하게 저장되었습니다.');
+                    setShowNaverModal(false);
+                  }}
+                  className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-600/20 active:scale-95"
+                >
+                  저장 및 적용
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MapPin, Navigation, Sparkles, AlertCircle, RefreshCw, KeyRound, ExternalLink } from 'lucide-react';
+import { MapPin, Navigation, Sparkles, AlertCircle, RefreshCw, KeyRound, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import { storageService } from '../services/storageService';
 
 // 모란역 중심 기본 좌표
@@ -10,14 +10,17 @@ export default function NaverMapView({
   selectedRestaurant = null,
   onSelectRestaurant = () => {},
   budgetLimit = 9000,
+  isAdmin = false,
 }) {
   const mapContainerRef = useRef(null);
   const naverMapInstance = useRef(null);
   const markersRef = useRef([]);
 
+  const effectiveIsAdmin = isAdmin || (typeof window !== 'undefined' && sessionStorage.getItem('moran_admin_authenticated') === 'true');
   const [clientId, setClientId] = useState(storageService.getNaverClientId());
   const [inputKey, setInputKey] = useState(clientId);
   const [showKeyModal, setShowKeyModal] = useState(false);
+  const [showKeyPassword, setShowKeyPassword] = useState(false);
   const [sdkLoaded, setSdkLoaded] = useState(false);
   const [sdkError, setSdkError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -387,24 +390,29 @@ export default function NaverMapView({
           </button>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1.5">
-          {sdkError && (
+        {/* 관리자에게만 노출되는 API 설정 버튼 (일반 사용자에게는 완전 숨김) */}
+        {effectiveIsAdmin && (
+          <div className="pointer-events-auto flex items-center gap-1.5">
+            {sdkError && (
+              <button
+                onClick={() => setShowKeyModal(true)}
+                className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 bg-rose-500 text-white rounded-xl shadow-xs transition"
+                title="지도 설정 확인 (관리자 전용)"
+              >
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>지도 설정</span>
+              </button>
+            )}
             <button
               onClick={() => setShowKeyModal(true)}
-              className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 bg-rose-500 text-white rounded-xl shadow-md transition animate-bounce"
+              className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 bg-white/95 backdrop-blur-md hover:bg-white text-stone-700 rounded-xl shadow-xs border border-stone-200 transition"
+              title="네이버 지도 API 설정 (관리자 전용)"
             >
-              <AlertCircle className="w-3.5 h-3.5" />
-              <span>지도 인증 오류</span>
+              <KeyRound className="w-3.5 h-3.5 text-stone-500" />
+              <span className="hidden sm:inline">지도 API 설정</span>
             </button>
-          )}
-          <button
-            onClick={() => setShowKeyModal(true)}
-            className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 bg-white/95 backdrop-blur-md hover:bg-white text-stone-700 rounded-xl shadow-xs border border-stone-200 transition"
-          >
-            <KeyRound className="w-3.5 h-3.5 text-stone-500" />
-            <span className="hidden sm:inline">{clientId ? 'API 키' : '지도 연동'}</span>
-          </button>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* 네이버 지도 컨테이너 (SDK 활성화 시) */}
@@ -458,13 +466,23 @@ export default function NaverMapView({
                 <label className="block text-xs font-bold text-gray-700 mb-1">
                   NCP Client ID (ncpKeyId)
                 </label>
-                <input
-                  type="text"
-                  value={inputKey}
-                  onChange={(e) => setInputKey(e.target.value)}
-                  placeholder="예: 7s1g2h..."
-                  className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    type={showKeyPassword ? "text" : "password"}
+                    value={inputKey}
+                    onChange={(e) => setInputKey(e.target.value)}
+                    placeholder="예: l0xmghzb8h..."
+                    className="w-full pl-3 pr-10 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono tracking-wider"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowKeyPassword(!showKeyPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    title={showKeyPassword ? "API 키 숨기기" : "API 키 보기"}
+                  >
+                    {showKeyPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
@@ -669,13 +687,13 @@ function InteractiveMockMap({
       })}
 
       {/* 우측 하단: 안내 뱃지 */}
-      <div className="absolute bottom-4 right-4 z-20 bg-white/95 backdrop-blur-md p-3 rounded-2xl shadow-lg border border-gray-200 text-xs text-gray-600 max-w-xs space-y-1.5">
+      <div className="absolute bottom-4 right-4 z-20 bg-white/95 backdrop-blur-md p-3 rounded-2xl shadow-lg border border-gray-200 text-xs text-gray-600 max-w-xs space-y-1">
         <div className="flex items-center gap-1.5 font-bold text-gray-800">
-          <Sparkles className="w-4 h-4 text-emerald-600" />
-          <span>모란역 9,000원 런치맵 실행 중</span>
+          <Sparkles className="w-4 h-4 text-orange-600" />
+          <span>모란 점심 로드</span>
         </div>
         <p className="text-[11px] text-gray-500 leading-snug">
-          상단 '네이버 지도 연동' 버튼에 Client ID를 넣으시면 실제 네이버 지도 타일 및 위성뷰로 전환됩니다.
+          모란역 중심 9,000원 이하 검증 맛집을 한눈에 확인할 수 있습니다.
         </p>
       </div>
     </div>

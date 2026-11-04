@@ -770,6 +770,141 @@
       "updatedAt": "2026-11-02"
     },
     {
+      "id": "moran-top-19",
+      "name": "황제짬뽕",
+      "category": "중식",
+      "address": "경기 성남시 수정구 산성대로93번길 28 1층",
+      "lat": 37.4364505,
+      "lng": 127.1290975,
+      "phone": "031-751-1888",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/1287208737",
+      "budgetFriendly": true,
+      "avgPrice": 7500,
+      "rating": 4.6,
+      "isTopPick": true,
+      "verifiedByUser": true,
+      "tags": [
+        "짜장면",
+        "짬뽕",
+        "중식",
+        "모란역1번출구",
+        "가성비"
+      ],
+      "description": "모란역 1번 출구 도보 3분! 짜장면 7,000원, 불맛 가득 짬뽕 8,000원의 갓성비 중식당.",
+      "menus": [
+        {
+          "id": "m-hj-1",
+          "name": "짜장면",
+          "price": 7000,
+          "isRecommended": true,
+          "updatedDate": "2026-11-04"
+        },
+        {
+          "id": "m-hj-2",
+          "name": "짬뽕",
+          "price": 8000,
+          "isRecommended": true,
+          "updatedDate": "2026-11-04"
+        }
+      ],
+      "updatedAt": "2026-11-04"
+    },
+    {
+      "id": "moran-top-20",
+      "name": "한가득",
+      "category": "한식",
+      "address": "경기 성남시 수정구 산성대로93번길 25 밀란체2 1층 103호",
+      "lat": 37.4364127,
+      "lng": 127.1287749,
+      "phone": "031-753-6390",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/1408543901",
+      "budgetFriendly": true,
+      "avgPrice": 8500,
+      "rating": 4.6,
+      "isTopPick": true,
+      "verifiedByUser": true,
+      "tags": [
+        "순두부라면",
+        "된장찌개",
+        "순두부찌개",
+        "제육덮밥",
+        "찌개백반",
+        "모란역1번출구"
+      ],
+      "description": "모란역 밀란체2 1층 든든한 찌개·백반 밥집! 뚝배기 순두부라면 9,000원, 찌개류 8,000원, 제육덮밥 9,000원.",
+      "menus": [
+        {
+          "id": "m-hgd-1",
+          "name": "뚝배기 순두부라면",
+          "price": 9000,
+          "isRecommended": true,
+          "updatedDate": "2026-11-04"
+        },
+        {
+          "id": "m-hgd-2",
+          "name": "된장찌개",
+          "price": 8000,
+          "isRecommended": false,
+          "updatedDate": "2026-11-04"
+        },
+        {
+          "id": "m-hgd-3",
+          "name": "순두부찌개",
+          "price": 8000,
+          "isRecommended": false,
+          "updatedDate": "2026-11-04"
+        },
+        {
+          "id": "m-hgd-4",
+          "name": "제육덮밥",
+          "price": 9000,
+          "isRecommended": true,
+          "updatedDate": "2026-11-04"
+        }
+      ],
+      "updatedAt": "2026-11-04"
+    },
+    {
+      "id": "moran-top-21",
+      "name": "어사랑돈사랑",
+      "category": "한식",
+      "address": "경기 성남시 수정구 성남대로1194번길 5 1층",
+      "lat": 37.4365729,
+      "lng": 127.129141,
+      "phone": "",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/2004957377",
+      "budgetFriendly": true,
+      "avgPrice": 9000,
+      "rating": 4.5,
+      "isTopPick": true,
+      "verifiedByUser": true,
+      "tags": [
+        "제육볶음",
+        "통돼지찌개",
+        "한식",
+        "모란역1번출구",
+        "든든한점심"
+      ],
+      "description": "모란역 1번 출구 골목 든든한 고기·찌개 밥상! 불향 제육볶음 9,000원, 푸짐한 통돼지찌개 9,000원.",
+      "menus": [
+        {
+          "id": "m-asds-1",
+          "name": "제육볶음",
+          "price": 9000,
+          "isRecommended": true,
+          "updatedDate": "2026-11-04"
+        },
+        {
+          "id": "m-asds-2",
+          "name": "통돼지찌개",
+          "price": 9000,
+          "isRecommended": true,
+          "updatedDate": "2026-11-04"
+        }
+      ],
+      "updatedAt": "2026-11-04"
+    },
+    {
       "id": "scraped-1962405716",
       "name": "엄마의밥상",
       "category": "백반",

@@ -1,7 +1,7 @@
 import { INITIAL_RESTAURANTS } from '../data/initialRestaurants';
 import { telegramService } from './telegramService';
 
-const STORAGE_KEY = 'moran_lunch_restaurants_v4';
+const STORAGE_KEY = 'moran_lunch_restaurants_v5';
 const HISTORY_KEY = 'moran_lunch_price_history_v1';
 const CLIENT_ID_KEY = 'naver_map_client_id_v1';
 const REQUESTS_KEY = 'moran_lunch_requests_v1';

@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, Navigation, Sparkles, AlertCircle, RefreshCw, KeyRound, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import { storageService } from '../services/storageService';
-
-// 모란역 중심 기본 좌표
-const MORAN_CENTER = { lat: 37.432145, lng: 127.129088 };
+import { REGIONS, DEFAULT_REGION } from '../data/regions';
 
 export default function NaverMapView({
   restaurants = [],
@@ -11,10 +9,13 @@ export default function NaverMapView({
   onSelectRestaurant = () => {},
   budgetLimit = 9000,
   isAdmin = false,
+  region = REGIONS[DEFAULT_REGION],
 }) {
   const mapContainerRef = useRef(null);
   const naverMapInstance = useRef(null);
+  const stationMarkerRef = useRef(null);
   const markersRef = useRef([]);
+  const prevRegionIdRef = useRef(region.id);
 
   const effectiveIsAdmin = isAdmin || (typeof window !== 'undefined' && sessionStorage.getItem('moran_admin_authenticated') === 'true');
   const [clientId, setClientId] = useState(storageService.getNaverClientId());
@@ -79,8 +80,8 @@ export default function NaverMapView({
 
     try {
       const mapOptions = {
-        center: new window.naver.maps.LatLng(MORAN_CENTER.lat, MORAN_CENTER.lng),
-        zoom: 16,
+        center: new window.naver.maps.LatLng(region.center.lat, region.center.lng),
+        zoom: region.zoom || 16,
         zoomControl: true,
         zoomControlOptions: {
           position: window.naver.maps.Position.RIGHT_CENTER,
@@ -89,25 +90,42 @@ export default function NaverMapView({
 
       const map = new window.naver.maps.Map(mapContainerRef.current, mapOptions);
       naverMapInstance.current = map;
-
-      // 모란역 중심 마커
-      new window.naver.maps.Marker({
-        position: new window.naver.maps.LatLng(MORAN_CENTER.lat, MORAN_CENTER.lng),
-        map: map,
-        icon: {
-          content: `
-            <div style="transform: translate(-50%, -50%); background-color: #ea580c; color: white; padding: 4px 9px; border-radius: 9999px; font-size: 11px; font-weight: 800; box-shadow: 0 4px 8px rgba(0,0,0,0.3); border: 2px solid white; display: flex; align-items: center; gap: 4px; font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;">
-              <span>🚇 모란역</span>
-            </div>
-          `,
-          anchor: new window.naver.maps.Point(0, 0),
-        },
-      });
     } catch (err) {
       console.error('Failed to init naver map', err);
       setSdkError(true);
     }
   }, [sdkLoaded]);
+
+  // 지역 변경 시 중심 좌표, 줌 및 지하철역 마커 갱신
+  useEffect(() => {
+    if (!sdkLoaded || !naverMapInstance.current || !window.naver?.maps) return;
+    const map = naverMapInstance.current;
+
+    if (stationMarkerRef.current) {
+      stationMarkerRef.current.setMap(null);
+      stationMarkerRef.current = null;
+    }
+
+    stationMarkerRef.current = new window.naver.maps.Marker({
+      position: new window.naver.maps.LatLng(region.center.lat, region.center.lng),
+      map: map,
+      zIndex: 90000,
+      icon: {
+        content: `
+          <div style="transform: translate(-50%, -50%); background-color: #ea580c; color: white; padding: 4px 9px; border-radius: 9999px; font-size: 11px; font-weight: 800; box-shadow: 0 4px 8px rgba(0,0,0,0.3); border: 2px solid white; display: flex; align-items: center; gap: 4px; font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;">
+            <span>🚇 ${region.stationName}</span>
+          </div>
+        `,
+        anchor: new window.naver.maps.Point(0, 0),
+      },
+    });
+
+    if (prevRegionIdRef.current !== region.id) {
+      prevRegionIdRef.current = region.id;
+      map.setCenter(new window.naver.maps.LatLng(region.center.lat, region.center.lng));
+      map.setZoom(region.zoom || 16);
+    }
+  }, [sdkLoaded, region]);
 
   // 식당 마커 렌더링
   useEffect(() => {
@@ -419,7 +437,7 @@ export default function NaverMapView({
       {clientId && !sdkError ? (
         <div ref={mapContainerRef} className="w-full h-full flex-1" />
       ) : (
-        /* 네이버 API 키가 없거나 로드 전일 때 제공되는 친절한 대화형 가상 모란역 지도 */
+        /* 네이버 API 키가 없거나 로드 전일 때 제공되는 친절한 대화형 가상 지역 지도 */
         <InteractiveMockMap
           restaurants={restaurants}
           selectedRestaurant={selectedRestaurant}
@@ -427,6 +445,7 @@ export default function NaverMapView({
           budgetLimit={budgetLimit}
           onOpenKeyModal={() => setShowKeyModal(true)}
           mapFilterMode={mapFilterMode}
+          region={region}
         />
       )}
 
@@ -443,7 +462,7 @@ export default function NaverMapView({
 
             <p className="text-xs text-gray-500 leading-relaxed mb-4">
               실제 고화질 네이버 지도를 표시하려면 네이버 클라우드 플랫폼(NCP)의 <b>Maps Client ID (ncpKeyId)</b>가 필요합니다.
-              입력하지 않아도 내장된 <b>'모란역 인터랙티브 지도'</b>로 모든 기능을 정상적으로 사용할 수 있습니다!
+              입력하지 않아도 내장된 <b>'{region.stationName} 인터랙티브 지도'</b>로 모든 기능을 정상적으로 사용할 수 있습니다!
             </p>
 
             {sdkError && errorMessage && (
@@ -527,7 +546,7 @@ export default function NaverMapView({
   );
 }
 
-// 네이버 API 키 등록 전에도 모란역 공간감을 완벽히 제공하는 가상 반응형 맵
+// 네이버 API 키 등록 전에도 지역 상권 공간감을 제공하는 가상 반응형 맵
 function InteractiveMockMap({
   restaurants,
   selectedRestaurant,
@@ -535,12 +554,9 @@ function InteractiveMockMap({
   budgetLimit,
   onOpenKeyModal,
   mapFilterMode = 'verified',
+  region = REGIONS[DEFAULT_REGION],
 }) {
-  // 모란역 위도 경도 좌표를 2D 가상 캔버스 좌표(%)로 정규화 (실제 모란역 상권 정밀 범위)
-  const minLat = 37.4305;
-  const maxLat = 37.4375;
-  const minLng = 127.1265;
-  const maxLng = 127.1345;
+  const { minLat, maxLat, minLng, maxLng } = region.mockBounds;
 
   const toPercent = (lat, lng) => {
     const x = ((lng - minLng) / (maxLng - minLng)) * 100;
@@ -551,7 +567,9 @@ function InteractiveMockMap({
     };
   };
 
-  const moranPos = toPercent(MORAN_CENTER.lat, MORAN_CENTER.lng);
+  const stationPos = toPercent(region.center.lat, region.center.lng);
+  const vRoad = region.roads?.vertical?.percent ?? 42;
+  const hRoad = region.roads?.horizontal?.percent ?? 52;
 
   // 겹침 방지 필터링 (선택된 식당은 항상 노출)
   const targetRestaurants = mapFilterMode === 'verified'
@@ -560,7 +578,7 @@ function InteractiveMockMap({
 
   return (
     <div className="relative w-full h-full flex-1 overflow-hidden select-none bg-[#e8ecf2]">
-      {/* 배경 그리드 및 도로망 일러스트레이션 (성남대로, 모란로) */}
+      {/* 배경 그리드 및 도로망 일러스트레이션 */}
       <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-40">
         <defs>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -568,24 +586,24 @@ function InteractiveMockMap({
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#grid)" />
-        {/* 성남대로 (세로 중심 대로) */}
-        <line x1="42%" y1="0%" x2="42%" y2="100%" stroke="#cbd5e1" strokeWidth="18" />
-        <line x1="42%" y1="0%" x2="42%" y2="100%" stroke="#ffffff" strokeWidth="10" />
-        {/* 둔촌대로 (가로 대로) */}
-        <line x1="0%" y1="52%" x2="100%" y2="52%" stroke="#cbd5e1" strokeWidth="16" />
-        <line x1="0%" y1="52%" x2="100%" y2="52%" stroke="#ffffff" strokeWidth="8" />
+        {/* 세로 중심 대로 */}
+        <line x1={`${vRoad}%`} y1="0%" x2={`${vRoad}%`} y2="100%" stroke="#cbd5e1" strokeWidth="18" />
+        <line x1={`${vRoad}%`} y1="0%" x2={`${vRoad}%`} y2="100%" stroke="#ffffff" strokeWidth="10" />
+        {/* 가로 중심 대로 */}
+        <line x1="0%" y1={`${hRoad}%`} x2="100%" y2={`${hRoad}%`} stroke="#cbd5e1" strokeWidth="16" />
+        <line x1="0%" y1={`${hRoad}%`} x2="100%" y2={`${hRoad}%`} stroke="#ffffff" strokeWidth="8" />
       </svg>
 
-      {/* 모란역 중심 랜드마크 */}
+      {/* 역 중심 랜드마크 */}
       <div
-        style={{ left: moranPos.left, top: moranPos.top }}
+        style={{ left: stationPos.left, top: stationPos.top }}
         className="absolute -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center pointer-events-none"
       >
         <div className="w-10 h-10 rounded-full bg-amber-500 border-4 border-white shadow-xl flex items-center justify-center text-white font-extrabold text-sm animate-bounce">
           🚇
         </div>
         <div className="mt-1 px-2.5 py-1 bg-amber-900/90 text-white text-[11px] font-bold rounded-lg shadow-md whitespace-nowrap">
-          수도권 8호선/수인분당선 모란역
+          {region.fullStationName}
         </div>
       </div>
 
@@ -690,10 +708,10 @@ function InteractiveMockMap({
       <div className="absolute bottom-4 right-4 z-20 bg-white/95 backdrop-blur-md p-3 rounded-2xl shadow-lg border border-gray-200 text-xs text-gray-600 max-w-xs space-y-1">
         <div className="flex items-center gap-1.5 font-bold text-gray-800">
           <Sparkles className="w-4 h-4 text-orange-600" />
-          <span>모란 점심 로드</span>
+          <span>{region.title}</span>
         </div>
         <p className="text-[11px] text-gray-500 leading-snug">
-          모란역 중심 9,000원 이하 검증 맛집을 한눈에 확인할 수 있습니다.
+          {region.stationName} 중심 9,000원 이하 맛집을 한눈에 확인할 수 있습니다.
         </p>
       </div>
     </div>

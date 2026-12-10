@@ -1,12 +1,21 @@
 import { INITIAL_RESTAURANTS } from '../data/initialRestaurants';
+import { DEFAULT_REGION, REGIONS, getRestaurantRegion } from '../data/regions';
 import { telegramService } from './telegramService';
 
-const STORAGE_KEY = 'moran_lunch_restaurants_v5';
+const LEGACY_STORAGE_KEY = 'moran_lunch_restaurants_v5';
+const STORAGE_KEY = 'moran_lunch_restaurants_v6';
+const REGION_KEY = 'lunch_map_selected_region_v1';
 const HISTORY_KEY = 'moran_lunch_price_history_v1';
 const CLIENT_ID_KEY = 'naver_map_client_id_v1';
 const REQUESTS_KEY = 'moran_lunch_requests_v1';
 const MEAL_TICKETS_KEY = 'moran_lunch_meal_tickets_v1';
 const MEAL_LOGS_KEY = 'moran_lunch_meal_logs_v1';
+
+const normalizeRestaurantList = (list) =>
+  (Array.isArray(list) ? list : []).map((r) => ({
+    ...r,
+    region: getRestaurantRegion(r),
+  }));
 
 export const INITIAL_MEAL_TICKETS = [
   {
@@ -120,18 +129,55 @@ export const INITIAL_MEAL_LOGS = [
 ];
 
 export const storageService = {
-  // 1. 식당 목록 동기식 가져오기 (초기 렌더링용 로컬 캐시)
+  // 선택 지역 저장/조회
+  getSelectedRegion: () => {
+    try {
+      const saved = localStorage.getItem(REGION_KEY);
+      return saved && REGIONS[saved] ? saved : DEFAULT_REGION;
+    } catch {
+      return DEFAULT_REGION;
+    }
+  },
+
+  saveSelectedRegion: (regionId) => {
+    try {
+      if (REGIONS[regionId]) {
+        localStorage.setItem(REGION_KEY, regionId);
+      }
+    } catch {
+      // ignore
+    }
+  },
+
+  // 1. 식당 목록 동기식 가져오기 (초기 렌더링용 로컬 캐시 + v5 -> v6 마이그레이션)
   getRestaurants: () => {
     try {
       const data = localStorage.getItem(STORAGE_KEY);
       if (!data) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_RESTAURANTS));
-        return INITIAL_RESTAURANTS;
+        let initialList = normalizeRestaurantList(INITIAL_RESTAURANTS);
+        // 기존 v5 캐시에 사용자가 직접 추가한 식당(rest-*)이 있다면 보존하여 병합
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          try {
+            const legacyParsed = JSON.parse(legacyRaw);
+            if (Array.isArray(legacyParsed)) {
+              const initialIds = new Set(initialList.map((r) => r.id));
+              const customAdded = normalizeRestaurantList(
+                legacyParsed.filter((r) => r && r.id && !initialIds.has(r.id))
+              );
+              initialList = [...customAdded, ...initialList];
+            }
+          } catch {
+            // ignore legacy parse error
+          }
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(initialList));
+        return initialList;
       }
-      return JSON.parse(data);
+      return normalizeRestaurantList(JSON.parse(data));
     } catch (e) {
       console.error('Failed to load restaurants from localStorage', e);
-      return INITIAL_RESTAURANTS;
+      return normalizeRestaurantList(INITIAL_RESTAURANTS);
     }
   },
 
@@ -142,8 +188,9 @@ export const storageService = {
       if (res.ok) {
         const list = await res.json();
         if (Array.isArray(list) && list.length > 0) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-          return list;
+          const normalized = normalizeRestaurantList(list);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+          return normalized;
         }
       }
     } catch (err) {
@@ -156,7 +203,7 @@ export const storageService = {
   // 식당 전체 로컬 저장
   saveRestaurants: (restaurants) => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(restaurants));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeRestaurantList(restaurants)));
     } catch (e) {
       console.error('Failed to save restaurants to localStorage', e);
     }
@@ -198,6 +245,7 @@ export const storageService = {
     const list = storageService.getRestaurants();
     const created = {
       ...newRestaurant,
+      region: getRestaurantRegion(newRestaurant),
       id: `rest-${Date.now()}`,
       updatedAt: new Date().toISOString().split('T')[0],
     };
@@ -327,8 +375,9 @@ export const storageService = {
 
   // 초기 데이터로 초기화
   resetToInitial: () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_RESTAURANTS));
-    return INITIAL_RESTAURANTS;
+    const normalized = normalizeRestaurantList(INITIAL_RESTAURANTS);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    return normalized;
   },
 
   // JSON 파일로 내보내기 (공유용)
@@ -338,7 +387,7 @@ export const storageService = {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `moran-lunch-map-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `moran-yatap-lunch-map-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -350,8 +399,9 @@ export const storageService = {
     try {
       const data = JSON.parse(jsonString);
       if (Array.isArray(data)) {
-        storageService.saveRestaurants(data);
-        return data;
+        const normalized = normalizeRestaurantList(data);
+        storageService.saveRestaurants(normalized);
+        return normalized;
       }
       throw new Error('유효한 JSON 배열 형식이 아닙니다.');
     } catch (err) {

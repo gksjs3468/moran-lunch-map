@@ -21,9 +21,11 @@ import {
   Ticket,
   X,
   ExternalLink,
-  ChevronUp
+  ChevronUp,
+  MapPin
 } from 'lucide-react';
 import { CATEGORIES, BUDGET_LIMIT } from './data/initialRestaurants';
+import { REGIONS, REGION_LIST, DEFAULT_REGION, getRestaurantRegion } from './data/regions';
 import { storageService } from './services/storageService';
 import NaverMapView from './components/NaverMapView';
 import RestaurantDetail from './components/RestaurantDetail';
@@ -36,11 +38,14 @@ import AdminLoginModal from './components/AdminLoginModal';
 
 export default function App() {
   const [restaurants, setRestaurants] = useState([]);
+  const [selectedRegion, setSelectedRegion] = useState(() => storageService.getSelectedRegion());
   const [selectedCategory, setSelectedCategory] = useState('전체');
   const [searchQuery, setSearchQuery] = useState('');
   const [budgetLimit, setBudgetLimit] = useState(BUDGET_LIMIT);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [onlyTopPicks, setOnlyTopPicks] = useState(false);
+
+  const activeRegion = REGIONS[selectedRegion] || REGIONS[DEFAULT_REGION];
 
   // 모바일 전용 뷰 탭 ('map' | 'list')
   const [mobileTab, setMobileTab] = useState('list');
@@ -62,25 +67,56 @@ export default function App() {
 
   // 데이터 로드 및 서버 DB(data/db.json)와 자동 동기화
   useEffect(() => {
+    const initialRegion = storageService.getSelectedRegion();
     // 1단계: 로컬 캐시 즉시 렌더링
     const cached = storageService.getRestaurants();
     setRestaurants(cached);
     setPriceHistory(storageService.getHistoryLogs());
-    if (cached.length > 0) {
-      setSelectedRestaurant(cached[0]);
+    const firstInRegion = cached.find((r) => getRestaurantRegion(r) === initialRegion);
+    if (firstInRegion) {
+      setSelectedRestaurant(firstInRegion);
     }
 
     // 2단계: 백엔드 DB(data/db.json)에서 최신 데이터 동기화
     storageService.fetchRestaurantsFromDb().then((freshList) => {
       if (freshList && freshList.length > 0) {
         setRestaurants(freshList);
+        setSelectedRestaurant((prev) => {
+          if (prev && freshList.some((r) => r.id === prev.id)) return prev;
+          return freshList.find((r) => getRestaurantRegion(r) === initialRegion) || freshList[0];
+        });
       }
     });
   }, []);
 
+  // 지역별 식당 수 집계
+  const regionCounts = useMemo(() => {
+    const counts = { moran: 0, yatap: 0 };
+    restaurants.forEach((r) => {
+      const reg = getRestaurantRegion(r);
+      counts[reg] = (counts[reg] || 0) + 1;
+    });
+    return counts;
+  }, [restaurants]);
+
+  // 현재 선택된 지역의 식당 목록
+  const regionRestaurants = useMemo(() => {
+    return restaurants.filter((r) => getRestaurantRegion(r) === selectedRegion);
+  }, [restaurants, selectedRegion]);
+
+  // 지역 전환 핸들러 (모란 <-> 야탑)
+  const handleSelectRegion = (regionId) => {
+    if (!REGIONS[regionId] || regionId === selectedRegion) return;
+    setSelectedRegion(regionId);
+    storageService.saveSelectedRegion(regionId);
+    setShowMobileDetailModal(false);
+    const nextList = restaurants.filter((r) => getRestaurantRegion(r) === regionId);
+    setSelectedRestaurant(nextList[0] || null);
+  };
+
   // 필터링된 식당 목록
   const filteredRestaurants = useMemo(() => {
-    return restaurants.filter((r) => {
+    return regionRestaurants.filter((r) => {
       // 카테고리 필터
       const matchCategory =
         selectedCategory === '전체' || r.category === selectedCategory;
@@ -103,12 +139,12 @@ export default function App() {
 
       return matchCategory && matchTopPick && matchSearch && hasBudgetMenu;
     });
-  }, [restaurants, selectedCategory, onlyTopPicks, searchQuery, budgetLimit]);
+  }, [regionRestaurants, selectedCategory, onlyTopPicks, searchQuery, budgetLimit]);
 
-  // 검증 맛집 개수
+  // 검증 맛집 개수 (현재 지역 기준)
   const topPicksCount = useMemo(() => {
-    return restaurants.filter((r) => r.verifiedByUser || r.isTopPick).length;
-  }, [restaurants]);
+    return regionRestaurants.filter((r) => r.verifiedByUser || r.isTopPick).length;
+  }, [regionRestaurants]);
 
   // 가격 업데이트 핸들러
   const handleUpdatePrice = (updatedItem, logSummary) => {
@@ -122,6 +158,11 @@ export default function App() {
   const handleAddRestaurant = (newItem) => {
     const { list, created } = storageService.addRestaurant(newItem);
     setRestaurants([...list]);
+    const createdRegion = getRestaurantRegion(created);
+    if (createdRegion !== selectedRegion) {
+      setSelectedRegion(createdRegion);
+      storageService.saveSelectedRegion(createdRegion);
+    }
     setSelectedRestaurant(created);
   };
 
@@ -130,7 +171,8 @@ export default function App() {
     const updated = storageService.deleteRestaurant(id);
     setRestaurants(updated);
     if (selectedRestaurant?.id === id) {
-      setSelectedRestaurant(updated.length > 0 ? updated[0] : null);
+      const nextInRegion = updated.find((r) => getRestaurantRegion(r) === selectedRegion);
+      setSelectedRestaurant(nextInRegion || null);
       setShowMobileDetailModal(false);
     }
   };
@@ -174,25 +216,61 @@ export default function App() {
     <div className="flex flex-col h-[100dvh] w-full bg-stone-100 text-stone-800 overflow-hidden font-sans">
       {/* 1. 글로벌 헤더 */}
       <header className="bg-white border-b border-stone-200/90 px-3.5 sm:px-6 py-2.5 flex items-center justify-between shrink-0 z-30 shadow-xs">
-        {/* 로고 & 슬로건 */}
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 sm:w-9 sm:sm:h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center font-black text-sm shadow-md shadow-orange-600/20">
-            🍚
-      </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h1 className="text-sm sm:text-base font-black text-stone-900 tracking-tight">
-                모란 점심 로드
-              </h1>
-              <span className="text-[10px] font-black bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full">
-                9,000원 갓성비
-              </span>
+        {/* 로고 & 슬로건 + 지역 스위처 */}
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center font-black text-sm shadow-md shadow-orange-600/20 shrink-0">
+              🍚
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-sm sm:text-base font-black text-stone-900 tracking-tight truncate">
+                  {activeRegion.title}
+                </h1>
+                <span className="text-[10px] font-black bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full shrink-0">
+                  {activeRegion.badgeText}
+                </span>
+              </div>
+              <p className="text-[11px] text-stone-500 hidden lg:block truncate">
+                {activeRegion.subtitle}
+              </p>
+            </div>
+          </div>
+
+          {/* 데스크톱/태블릿 지역 전환 탭 (모란 / 야탑) */}
+          <div
+            className="hidden md:flex items-center p-1 bg-stone-100 rounded-xl border border-stone-200/80 shrink-0"
+            role="tablist"
+            aria-label="지역 선택"
+          >
+            {REGION_LIST.map((reg) => {
+              const isActive = selectedRegion === reg.id;
+              return (
+                <button
+                  key={reg.id}
+                  onClick={() => handleSelectRegion(reg.id)}
+                  className={`px-3 py-1 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 ${
+                    isActive
+                      ? 'bg-stone-900 text-white shadow-xs'
+                      : 'text-stone-600 hover:text-stone-900 hover:bg-white/60'
+                  }`}
+                >
+                  <MapPin className={`w-3 h-3 ${isActive ? 'text-orange-400' : 'text-stone-400'}`} />
+                  <span>{reg.name}</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.2 rounded-full tabular-nums ${
+                      isActive
+                        ? 'bg-orange-500 text-white'
+                        : 'bg-stone-200/80 text-stone-600'
+                    }`}
+                  >
+                    {regionCounts[reg.id] || 0}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-            <p className="text-[11px] text-stone-500 hidden sm:block">
-              모란역 직장인 직접 검증 9,000원 이하 착한 점심 지도
-            </p>
-      </div>
-    </div>
 
         {/* 상단 액션 바 */}
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -248,8 +326,37 @@ export default function App() {
     </div>
       </header>
 
-      {/* 2. 모바일 전용 뷰 탭 바 (모바일 화면일 때만 노출) */}
-      <div className="md:hidden bg-white border-b border-stone-200 px-3 py-2 flex items-center justify-between z-20 shrink-0">
+      {/* 2. 모바일 전용 지역 선택 & 뷰 탭 바 (모바일 화면일 때만 노출) */}
+      <div className="md:hidden bg-white border-b border-stone-200 px-3 py-2 space-y-2 z-20 shrink-0">
+        {/* 모바일 지역 스위처 */}
+        <div className="grid grid-cols-2 p-1 bg-orange-50/80 border border-orange-200/70 rounded-xl w-full text-xs font-extrabold">
+          {REGION_LIST.map((reg) => {
+            const isActive = selectedRegion === reg.id;
+            return (
+              <button
+                key={reg.id}
+                onClick={() => handleSelectRegion(reg.id)}
+                className={`py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition ${
+                  isActive
+                    ? 'bg-orange-600 text-white shadow-xs'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                <MapPin className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-orange-500'}`} />
+                <span>{reg.name} 맛집</span>
+                <span
+                  className={`text-[10px] px-1.5 rounded-full tabular-nums ${
+                    isActive ? 'bg-orange-700/80 text-white' : 'bg-white text-stone-600'
+                  }`}
+                >
+                  {regionCounts[reg.id] || 0}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 모바일 목록/지도 탭 */}
         <div className="grid grid-cols-2 p-1 bg-stone-100 rounded-xl w-full text-xs font-bold">
           <button
             onClick={() => setMobileTab('list')}
@@ -479,6 +586,7 @@ export default function App() {
             }}
             budgetLimit={budgetLimit}
             isAdmin={isAdminMode}
+            region={activeRegion}
           />
 
           {/* 모바일 지도 모드일 때 하단에 플로팅되는 선택된 식당 요약 카드 */}
@@ -590,6 +698,7 @@ export default function App() {
       {showRoulette && (
         <LunchRoulette
           restaurants={filteredRestaurants}
+          regionName={activeRegion.stationName}
           onClose={() => setShowRoulette(false)}
           onSelectRestaurant={(rest) => {
             setSelectedRestaurant(rest);
@@ -605,6 +714,7 @@ export default function App() {
       {/* 새 식당 추가 모달 */}
       {showAddModal && (
         <AddRestaurantModal
+          defaultRegion={selectedRegion}
           onClose={() => setShowAddModal(false)}
           onAdd={handleAddRestaurant}
         />
@@ -614,6 +724,7 @@ export default function App() {
       {showRequestModal && (
         <PriceRequestModal
           restaurant={targetForPriceUpdate || selectedRestaurant}
+          regionName={activeRegion.stationName}
           onClose={() => {
             setShowRequestModal(false);
             setTargetForPriceUpdate(null);

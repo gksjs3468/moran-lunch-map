@@ -10,7 +10,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 
-export default function PriceRequestModal({ restaurant, onClose, onSubmitRequest }) {
+export default function PriceRequestModal({ restaurant, regionName = '모란역', onClose, onSubmitRequest }) {
   if (!restaurant) return null;
 
   const [menus, setMenus] = useState(
@@ -109,7 +109,7 @@ export default function PriceRequestModal({ restaurant, onClose, onSubmitRequest
               </h4>
               <p className="text-xs text-stone-500 mt-1 leading-relaxed">
                 관리자가 내용을 확인한 뒤 식당 정보에 즉시 반영합니다.<br />
-                모란역 직장인들을 위한 소중한 제보 감사합니다!
+                {regionName} 직장인들을 위한 소중한 제보 감사합니다!
               </p>
             </div>
             <button

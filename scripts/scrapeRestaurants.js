@@ -5,21 +5,47 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// 모란역 주변 런치 검색 키워드
-const SEARCH_KEYWORDS = [
-  '모란역 밥집',
-  '모란역 백반',
-  '모란역 국밥',
-  '모란역 김밥',
-  '모란역 순대국',
-  '모란역 돈까스',
-  '모란역 분식',
-  '모란역 짜장면',
-  '모란역 칼국수',
-  '모란역 찌개',
-  '모란역 덮밥',
-  '모란역 한식'
-];
+// 모란역 / 야탑역 주변 런치 검색 설정
+const REGION_CONFIGS = {
+  moran: {
+    id: 'moran',
+    stationName: '모란역',
+    bounds: { minLat: 37.425, maxLat: 37.442, minLng: 127.120, maxLng: 127.138 },
+    keywords: [
+      '모란역 밥집',
+      '모란역 백반',
+      '모란역 국밥',
+      '모란역 김밥',
+      '모란역 순대국',
+      '모란역 돈까스',
+      '모란역 분식',
+      '모란역 짜장면',
+      '모란역 칼국수',
+      '모란역 찌개',
+      '모란역 덮밥',
+      '모란역 한식'
+    ]
+  },
+  yatap: {
+    id: 'yatap',
+    stationName: '야탑역',
+    bounds: { minLat: 37.405, maxLat: 37.420, minLng: 127.118, maxLng: 127.142 },
+    keywords: [
+      '야탑역 밥집',
+      '야탑역 백반',
+      '야탑역 국밥',
+      '야탑역 김밥',
+      '야탑역 순대국',
+      '야탑역 돈까스',
+      '야탑역 분식',
+      '야탑역 짜장면',
+      '야탑역 칼국수',
+      '야탑역 찌개',
+      '야탑역 덮밥',
+      '야탑역 한식'
+    ]
+  }
+};
 
 async function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -67,7 +93,7 @@ function extractApolloJson(html) {
   return JSON.parse(html.slice(jsonStart, jsonEnd));
 }
 
-async function scrapeKeyword(keyword) {
+async function scrapeKeyword(keyword, regionConfig) {
   const url = `https://m.search.naver.com/search.naver?query=${encodeURIComponent(keyword)}`;
   try {
     const res = await fetch(url, {
@@ -80,6 +106,7 @@ async function scrapeKeyword(keyword) {
     const data = extractApolloJson(html);
     if (!data) return [];
 
+    const { minLat, maxLat, minLng, maxLng } = regionConfig.bounds;
     const list = [];
     for (const val of Object.values(data)) {
       if (val && val.__typename === 'PlaceListBusinessesItem') {
@@ -94,13 +121,10 @@ async function scrapeKeyword(keyword) {
         const imageUrl = val.imageUrl || '';
         const reviewCount = parseInt(val.visitorReviewCount || 0, 10);
 
-        // 모란역 반경 유효 좌표 체크 (모란역 상권 위도 37.425 ~ 37.442, 경도 127.120 ~ 127.138)
-        if (lat >= 37.425 && lat <= 37.442 && lng >= 127.120 && lng <= 127.138) {
-          // 사용자가 직접 확인하지 않은 스크랩 식당은 부정확한 메뉴를 지어내지 않고 빈 배열로 둠
-          const parsedMenus = [];
-
+        if (lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng) {
           list.push({
             id: `scraped-${id}`,
+            region: regionConfig.id,
             name,
             category: categoryRaw,
             address,
@@ -116,8 +140,8 @@ async function scrapeKeyword(keyword) {
             isTopPick: false,
             verifiedByUser: false, // 사용자가 직접 확인한 것은 아님!
             needsVerification: true, // 확인 필요 플래그!
-            tags: [categoryRaw, '모란역식당', '메뉴확인필요'],
-            description: `모란역 주변 식당입니다. (${address}) 실제 점심 메뉴 및 가격은 방문 시 확인 또는 제보 부탁드립니다.`,
+            tags: [categoryRaw, `${regionConfig.stationName}식당`, '메뉴확인필요'],
+            description: `${regionConfig.stationName} 주변 식당입니다. (${address}) 실제 점심 메뉴 및 가격은 방문 시 확인 또는 제보 부탁드립니다.`,
             menus: [],
             updatedAt: new Date().toISOString().split('T')[0]
           });
@@ -132,7 +156,7 @@ async function scrapeKeyword(keyword) {
 }
 
 async function run() {
-  console.log('🚀 [모란역 주변 식당 자동 스크래핑 시작]...\n');
+  console.log('🚀 [모란역 · 야탑역 주변 식당 자동 스크래핑 시작]...\n');
 
   // 1. 기존 DB 및 사용자 직접 검증 식당 로드
   const dbPath = path.resolve(__dirname, '../data/db.json');
@@ -176,26 +200,34 @@ async function run() {
 
   console.log(`📌 현재 사용자 직접 검증 맛집 ${userVerifiedMap.size}곳은 최우선 보존됩니다.\n`);
 
-  // 2. 키워드별 네이버 지도 스크랩
+  // 2. 지역별 키워드 네이버 지도 스크랩
+  const regionArg = process.argv.find((a) => a.startsWith('--region='))?.split('=')[1];
+  const targetRegions = regionArg && REGION_CONFIGS[regionArg]
+    ? [REGION_CONFIGS[regionArg]]
+    : Object.values(REGION_CONFIGS);
+
   const newScrapedMap = new Map();
 
-  for (const keyword of SEARCH_KEYWORDS) {
-    process.stdout.write(`🔍 "${keyword}" 검색 중... `);
-    const results = await scrapeKeyword(keyword);
-    let addedCount = 0;
-    for (const item of results) {
-      // 사용자 검증 맛집이 아니고, 아직 수집되지 않은 새 식당
-      if (!userVerifiedMap.has(item.name) && !newScrapedMap.has(item.name)) {
-        newScrapedMap.set(item.name, item);
-        addedCount++;
+  for (const regionConfig of targetRegions) {
+    console.log(`\n📍 [${regionConfig.stationName}] 스크랩 시작`);
+    for (const keyword of regionConfig.keywords) {
+      process.stdout.write(`🔍 "${keyword}" 검색 중... `);
+      const results = await scrapeKeyword(keyword, regionConfig);
+      let addedCount = 0;
+      for (const item of results) {
+        // 사용자 검증 맛집이 아니고, 아직 수집되지 않은 새 식당
+        if (!userVerifiedMap.has(item.name) && !newScrapedMap.has(item.name)) {
+          newScrapedMap.set(item.name, item);
+          addedCount++;
+        }
       }
+      console.log(`새로운 후보 ${addedCount}곳 발견 (누적 스크랩 총 ${newScrapedMap.size}곳)`);
+      await sleep(500); // 딜레이
     }
-    console.log(`새로운 후보 ${addedCount}곳 발견 (누적 스크랩 총 ${newScrapedMap.size}곳)`);
-    await sleep(500); // 딜레이
   }
 
   const scrapedList = Array.from(newScrapedMap.values());
-  console.log(`\n✨ 총 ${scrapedList.length}개의 모란역 신규 후보 식당을 발굴했습니다! (확인 필요 상태로 등록)`);
+  console.log(`\n✨ 총 ${scrapedList.length}개의 신규 후보 식당을 발굴했습니다! (확인 필요 상태로 등록)`);
 
   // 3. 최종 병합:
   // 1위: 사용자 직접 검증 맛집
@@ -230,13 +262,12 @@ async function run() {
 
   // 5. src/data/initialRestaurants.js 에도 동기화 저장
   const targetPath = path.resolve(__dirname, '../src/data/initialRestaurants.js');
-  const fileOutput = `// 모란역 인근 점심 맛집 데이터 (사용자 검증 맛집 + 네이버 스크랩 데이터)
-// 모란역 중심 좌표: 37.432145, 127.129088
+  const fileOutput = `// 모란역 & 야탑역 인근 점심 맛집 데이터 (사용자 검증 맛집 + 네이버 스크랩 데이터)
 // 최종 수집 일시: ${new Date().toISOString()}
 
 export const BUDGET_LIMIT = 9000;
 
-export const CATEGORIES = ['전체', '한식', '중식', '일식', '분식', '패스트푸드', '양식'];
+export const CATEGORIES = ['전체', '한식', '중식', '일식', '분식', '국밥', '패스트푸드', '기타'];
 
 export const INITIAL_RESTAURANTS = ${JSON.stringify(finalRestaurants, null, 2)};
 `;

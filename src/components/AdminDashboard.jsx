@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { CATEGORIES } from '../data/initialRestaurants';
+import { REGIONS, REGION_LIST, DEFAULT_REGION, getRestaurantRegion } from '../data/regions';
 import PriceUpdateModal from './PriceUpdateModal';
 import AddRestaurantModal from './AddRestaurantModal';
 import TelegramConfigModal from './TelegramConfigModal';
@@ -44,6 +45,7 @@ export default function AdminDashboard({
   initialTab = 'all'
 }) {
   const [search, setSearch] = useState('');
+  const [selectedRegionFilter, setSelectedRegionFilter] = useState('all'); // all, moran, yatap
   const [selectedCategory, setSelectedCategory] = useState('전체');
   const [selectedTab, setSelectedTab] = useState(initialTab); // all, verified, unverified, requests, mealTickets
   const [requests, setRequests] = useState([]);
@@ -94,6 +96,8 @@ export default function AdminDashboard({
   // 필터링된 식당
   const filteredList = useMemo(() => {
     return restaurants.filter(r => {
+      const reg = getRestaurantRegion(r);
+      const matchRegion = selectedRegionFilter === 'all' || reg === selectedRegionFilter;
       const matchCategory = selectedCategory === '전체' || r.category === selectedCategory;
       const matchSearch =
         search.trim() === '' ||
@@ -105,9 +109,9 @@ export default function AdminDashboard({
       if (selectedTab === 'verified') matchTab = r.verifiedByUser || r.isTopPick;
       if (selectedTab === 'unverified') matchTab = r.needsVerification;
 
-      return matchCategory && matchSearch && matchTab;
+      return matchRegion && matchCategory && matchSearch && matchTab;
     });
-  }, [restaurants, selectedCategory, search, selectedTab]);
+  }, [restaurants, selectedRegionFilter, selectedCategory, search, selectedTab]);
 
   // 스크랩 식당 -> 직접 검증 완료로 승격
   const handleMarkAsVerified = (restaurant) => {
@@ -221,7 +225,7 @@ export default function AdminDashboard({
               </div>
               <div className="min-w-0">
                 <h1 className="text-sm sm:text-lg font-bold text-white tracking-tight flex items-center gap-1.5 truncate">
-                  <span>모란 점심 관리자</span>
+                  <span>모란 · 야탑 점심 관리자</span>
                   <span className="text-[10px] bg-orange-500/20 text-orange-300 font-semibold px-1.5 py-0.2 rounded-full border border-orange-500/30 hidden xs:inline shrink-0">
                     DB
                   </span>
@@ -559,7 +563,7 @@ export default function AdminDashboard({
         ) : (
           /* ===================== [식당 DB 목록 탭] ===================== */
           <div className="space-y-4">
-            {/* 검색 & 카테고리 필터 */}
+            {/* 검색 & 지역/카테고리 필터 */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -572,20 +576,48 @@ export default function AdminDashboard({
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-                {CATEGORIES.map((cat) => (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs">
                   <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`px-3 py-1 rounded-lg shrink-0 font-medium transition ${
-                      selectedCategory === cat
-                        ? 'bg-slate-200 text-slate-900 font-bold'
+                    onClick={() => setSelectedRegionFilter('all')}
+                    className={`px-3 py-1 rounded-lg font-bold transition ${
+                      selectedRegionFilter === 'all'
+                        ? 'bg-orange-500 text-white'
                         : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
                     }`}
                   >
-                    {cat}
+                    전체 지역
                   </button>
-                ))}
+                  {REGION_LIST.map((reg) => (
+                    <button
+                      key={reg.id}
+                      onClick={() => setSelectedRegionFilter(reg.id)}
+                      className={`px-3 py-1 rounded-lg font-bold transition ${
+                        selectedRegionFilter === reg.id
+                          ? 'bg-orange-500 text-white'
+                          : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
+                      }`}
+                    >
+                      {reg.name} ({restaurants.filter((r) => getRestaurantRegion(r) === reg.id).length})
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+                  {CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`px-3 py-1 rounded-lg shrink-0 font-medium transition ${
+                        selectedCategory === cat
+                          ? 'bg-slate-200 text-slate-900 font-bold'
+                          : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -614,6 +646,10 @@ export default function AdminDashboard({
                           <h3 className="text-base font-bold text-white flex items-center gap-1.5">
                             {item.name}
                           </h3>
+
+                          <span className="text-[11px] px-2 py-0.5 rounded-md bg-orange-500/15 text-orange-300 font-bold border border-orange-500/30">
+                            {(REGIONS[getRestaurantRegion(item)] || REGIONS[DEFAULT_REGION]).name}
+                          </span>
 
                           <span className="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-medium border border-slate-700">
                             {item.category}
@@ -727,6 +763,7 @@ export default function AdminDashboard({
       {/* 2. 관리자: 새 식당 추가 모달 */}
       {showAddModal && (
         <AddRestaurantModal
+          defaultRegion={selectedRegionFilter === 'all' ? DEFAULT_REGION : selectedRegionFilter}
           onClose={() => setShowAddModal(false)}
           onAdd={handleAddRestaurant}
         />

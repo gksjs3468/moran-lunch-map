@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti';
 
 export default function LunchRoulette({
   restaurants = [],
+  regionName = '모란역',
   budgetLimit = 9000,
   onClose = () => {},
   onSelect,
@@ -76,7 +77,7 @@ export default function LunchRoulette({
           오늘 뭐 먹을지 고민되시나요?
         </h3>
         <p className="text-xs text-gray-500 mb-6">
-          모란역 9,000원 이하 검증 맛집 {candidates.length}곳 중 추천!
+          {regionName} 9,000원 이하 맛집 {candidates.length}곳 중 추천!
         </p>
 
         {/* 룰렛 결과 카드 */}

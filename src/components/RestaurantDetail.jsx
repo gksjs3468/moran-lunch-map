@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Navigation
 } from 'lucide-react';
+import { REGIONS, getRestaurantRegion } from '../data/regions';
 
 export default function RestaurantDetail({
   restaurant,
@@ -22,6 +23,7 @@ export default function RestaurantDetail({
 }) {
   if (!restaurant) return null;
 
+  const regionInfo = REGIONS[getRestaurantRegion(restaurant)] || REGIONS.moran;
   const hasMenus = restaurant.menus && restaurant.menus.length > 0;
   const underBudgetMenus = hasMenus ? restaurant.menus.filter((m) => m.price <= budgetLimit) : [];
   const overBudgetMenus = hasMenus ? restaurant.menus.filter((m) => m.price > budgetLimit) : [];
@@ -32,6 +34,9 @@ export default function RestaurantDetail({
       {/* 상단 액션 및 카테고리 */}
       <div className="flex items-start justify-between pb-3 border-b border-stone-100">
         <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800">
+            {regionInfo.name}
+          </span>
           <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700">
             {restaurant.category}
           </span>
@@ -249,7 +254,7 @@ export default function RestaurantDetail({
         </button>
 
         <a
-          href={restaurant.naverMapUrl || `https://map.naver.com/p/search/${encodeURIComponent(restaurant.name + ' 모란')}`}
+          href={restaurant.naverMapUrl || `https://map.naver.com/p/search/${encodeURIComponent(`${restaurant.name} ${regionInfo.name}`)}`}
           target="_blank"
           rel="noreferrer"
           className="py-2.5 px-3.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold transition flex items-center gap-1"

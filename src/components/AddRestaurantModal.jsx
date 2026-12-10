@@ -1,17 +1,36 @@
 import React, { useState } from 'react';
 import { X, Plus, MapPin, DollarSign, Tag, Navigation } from 'lucide-react';
 import { CATEGORIES } from '../data/initialRestaurants';
+import { REGIONS, REGION_LIST, DEFAULT_REGION } from '../data/regions';
 
-export default function AddRestaurantModal({ onClose, onAdd }) {
+const getJitteredCoords = (regionId) => {
+  const center = (REGIONS[regionId] || REGIONS[DEFAULT_REGION]).center;
+  return {
+    lat: (center.lat + (Math.random() - 0.5) * 0.003).toFixed(6),
+    lng: (center.lng + (Math.random() - 0.5) * 0.003).toFixed(6),
+  };
+};
+
+export default function AddRestaurantModal({ onClose, onAdd, defaultRegion = DEFAULT_REGION }) {
+  const [region, setRegion] = useState(REGIONS[defaultRegion] ? defaultRegion : DEFAULT_REGION);
   const [name, setName] = useState('');
   const [category, setCategory] = useState('한식');
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
   const [tags, setTags] = useState('');
   const [description, setDescription] = useState('');
-  // 기본 모란역 근방 랜덤 살짝 오프셋 좌표
-  const [lat, setLat] = useState((37.432 + (Math.random() - 0.5) * 0.003).toFixed(6));
-  const [lng, setLng] = useState((127.129 + (Math.random() - 0.5) * 0.003).toFixed(6));
+  const initialCoords = getJitteredCoords(REGIONS[defaultRegion] ? defaultRegion : DEFAULT_REGION);
+  const [lat, setLat] = useState(initialCoords.lat);
+  const [lng, setLng] = useState(initialCoords.lng);
+
+  const activeRegion = REGIONS[region] || REGIONS[DEFAULT_REGION];
+
+  const handleRegionChange = (nextRegionId) => {
+    setRegion(nextRegionId);
+    const coords = getJitteredCoords(nextRegionId);
+    setLat(coords.lat);
+    setLng(coords.lng);
+  };
 
   const [menus, setMenus] = useState([
     { id: 'm-init-1', name: '', price: 8000 },
@@ -52,19 +71,22 @@ export default function AddRestaurantModal({ onClose, onAdd }) {
     }
 
     const newRest = {
+      region,
       name: name.trim(),
       category,
-      address: address.trim() || '모란역 인근',
+      address: address.trim() || `${activeRegion.stationName} 인근`,
       lat: parseFloat(lat),
       lng: parseFloat(lng),
       phone: phone.trim() || '031-',
-      naverMapUrl: `https://map.naver.com/p/search/${encodeURIComponent(name.trim())}`,
+      naverMapUrl: `https://map.naver.com/p/search/${encodeURIComponent(`${name.trim()} ${activeRegion.name}`)}`,
       budgetFriendly: validMenus.some((m) => m.price <= 9000),
       avgPrice: Math.round(validMenus.reduce((acc, c) => acc + c.price, 0) / validMenus.length),
       rating: 4.5,
+      verifiedByUser: true,
+      isTopPick: true,
       tags: tags
         ? tags.split(',').map((t) => t.trim()).filter(Boolean)
-        : ['9천원이하', '모란역점심'],
+        : ['9천원이하', `${activeRegion.stationName}점심`],
       description: description.trim() || '동료가 직접 등록한 가성비 맛집',
       menus: validMenus,
     };
@@ -78,8 +100,8 @@ export default function AddRestaurantModal({ onClose, onAdd }) {
       <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 my-8">
         <div className="flex items-center justify-between pb-3 border-b border-gray-100">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">새로운 모란역 식당 등록</h2>
-            <p className="text-xs text-gray-500">모란역 9,000원 맵에 우리만의 비밀 맛집을 추가합니다.</p>
+            <h2 className="text-xl font-bold text-gray-900">새로운 {activeRegion.stationName} 식당 등록</h2>
+            <p className="text-xs text-gray-500">{activeRegion.stationName} 9,000원 맵에 우리만의 맛집을 추가합니다.</p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-xl hover:bg-gray-100 text-gray-400">
             <X className="w-5 h-5" />
@@ -87,6 +109,30 @@ export default function AddRestaurantModal({ onClose, onAdd }) {
         </div>
 
         <form onSubmit={handleSubmit} className="py-4 space-y-3.5 text-xs">
+          <div>
+            <label className="font-bold text-gray-700 block mb-1">지역 선택 *</label>
+            <div className="grid grid-cols-2 gap-2">
+              {REGION_LIST.map((reg) => {
+                const isSelected = region === reg.id;
+                return (
+                  <button
+                    key={reg.id}
+                    type="button"
+                    onClick={() => handleRegionChange(reg.id)}
+                    className={`py-2 px-3 rounded-xl font-bold border transition flex items-center justify-center gap-1.5 ${
+                      isSelected
+                        ? 'bg-orange-600 text-white border-orange-600 shadow-xs'
+                        : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                    }`}
+                  >
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>{reg.stationName}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="font-bold text-gray-700 block mb-1">식당 이름 *</label>
@@ -95,7 +141,7 @@ export default function AddRestaurantModal({ onClose, onAdd }) {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="예: 모란 백반집"
+                placeholder={`예: ${activeRegion.name} 백반집`}
                 className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
               />
             </div>
@@ -128,7 +174,7 @@ export default function AddRestaurantModal({ onClose, onAdd }) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="font-bold text-gray-700 block mb-1">위도 (모란역 부근 자동할당)</label>
+              <label className="font-bold text-gray-700 block mb-1">위도 ({activeRegion.stationName} 부근 자동할당)</label>
               <input
                 type="number"
                 step="0.000001"

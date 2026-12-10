@@ -9,6 +9,7 @@ export const REGIONS = {
     title: '모란 점심 로드',
     subtitle: '모란역 직장인 직접 검증 9,000원 이하 착한 점심 지도',
     badgeText: '9,000원 갓성비',
+    budgetLimit: 9000,
     center: { lat: 37.432145, lng: 127.129088 },
     zoom: 16,
     mockBounds: {
@@ -34,8 +35,9 @@ export const REGIONS = {
     stationName: '야탑역',
     fullStationName: '수인분당선 야탑역',
     title: '야탑 점심 로드',
-    subtitle: '야탑역 직장인 추천 9,000원 이하 가성비 점심 지도',
-    badgeText: '9,000원 갓성비',
+    subtitle: '야탑역 직장인 추천 10,000원 이하 가성비 점심 지도',
+    badgeText: '10,000원 갓성비',
+    budgetLimit: 10000,
     center: { lat: 37.41127, lng: 127.12872 },
     zoom: 15,
     mockBounds: {
@@ -77,4 +79,12 @@ export function getRestaurantRegion(restaurant) {
     return 'yatap';
   }
   return DEFAULT_REGION;
+}
+
+export function getRegionBudgetLimit(target) {
+  if (typeof target === 'string') {
+    return (REGIONS[target] || REGIONS[DEFAULT_REGION]).budgetLimit;
+  }
+  const regionId = getRestaurantRegion(target);
+  return (REGIONS[regionId] || REGIONS[DEFAULT_REGION]).budgetLimit;
 }

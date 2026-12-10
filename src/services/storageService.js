@@ -2,8 +2,8 @@ import { INITIAL_RESTAURANTS } from '../data/initialRestaurants';
 import { DEFAULT_REGION, REGIONS, getRestaurantRegion } from '../data/regions';
 import { telegramService } from './telegramService';
 
-const LEGACY_STORAGE_KEY = 'moran_lunch_restaurants_v5';
-const STORAGE_KEY = 'moran_lunch_restaurants_v6';
+const LEGACY_STORAGE_KEYS = ['moran_lunch_restaurants_v6', 'moran_lunch_restaurants_v5'];
+const STORAGE_KEY = 'moran_lunch_restaurants_v7';
 const REGION_KEY = 'lunch_map_selected_region_v1';
 const HISTORY_KEY = 'moran_lunch_price_history_v1';
 const CLIENT_ID_KEY = 'naver_map_client_id_v1';
@@ -149,28 +149,36 @@ export const storageService = {
     }
   },
 
-  // 1. 식당 목록 동기식 가져오기 (초기 렌더링용 로컬 캐시 + v5 -> v6 마이그레이션)
+  // 1. 식당 목록 동기식 가져오기 (초기 렌더링용 로컬 캐시 + 이전 버전 캐시 마이그레이션)
   getRestaurants: () => {
     try {
       const data = localStorage.getItem(STORAGE_KEY);
       if (!data) {
         let initialList = normalizeRestaurantList(INITIAL_RESTAURANTS);
-        // 기존 v5 캐시에 사용자가 직접 추가한 식당(rest-*)이 있다면 보존하여 병합
-        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (legacyRaw) {
+        const initialIds = new Set(initialList.map((r) => r.id));
+        const customAdded = [];
+        const seenCustomIds = new Set();
+
+        // 이전 캐시(v6/v5)에 사용자가 직접 추가한 식당(rest-*)이 있다면 보존하여 병합
+        for (const legacyKey of LEGACY_STORAGE_KEYS) {
+          const legacyRaw = localStorage.getItem(legacyKey);
+          if (!legacyRaw) continue;
           try {
             const legacyParsed = JSON.parse(legacyRaw);
             if (Array.isArray(legacyParsed)) {
-              const initialIds = new Set(initialList.map((r) => r.id));
-              const customAdded = normalizeRestaurantList(
-                legacyParsed.filter((r) => r && r.id && !initialIds.has(r.id))
-              );
-              initialList = [...customAdded, ...initialList];
+              for (const r of normalizeRestaurantList(legacyParsed)) {
+                if (r && r.id && !initialIds.has(r.id) && !seenCustomIds.has(r.id)) {
+                  customAdded.push(r);
+                  seenCustomIds.add(r.id);
+                }
+              }
             }
           } catch {
             // ignore legacy parse error
           }
         }
+
+        initialList = [...customAdded, ...initialList];
         localStorage.setItem(STORAGE_KEY, JSON.stringify(initialList));
         return initialList;
       }

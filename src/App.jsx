@@ -11,6 +11,9 @@ import {
   RotateCcw,
   Sparkles,
   ChevronRight,
+  ChevronLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   TrendingDown,
   Clock,
   History,
@@ -41,14 +44,16 @@ export default function App() {
   const [selectedRegion, setSelectedRegion] = useState(() => storageService.getSelectedRegion());
   const [selectedCategory, setSelectedCategory] = useState('전체');
   const [searchQuery, setSearchQuery] = useState('');
-  const [budgetLimit, setBudgetLimit] = useState(BUDGET_LIMIT);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [onlyTopPicks, setOnlyTopPicks] = useState(false);
 
   const activeRegion = REGIONS[selectedRegion] || REGIONS[DEFAULT_REGION];
+  const budgetLimit = activeRegion.budgetLimit || BUDGET_LIMIT;
 
   // 모바일 전용 뷰 탭 ('map' | 'list')
   const [mobileTab, setMobileTab] = useState('list');
+  // 데스크톱 좌측 목록 사이드바 접기 상태
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   // 관리자 모드 토글 및 로그인 모달
   const [isAdminMode, setIsAdminMode] = useState(false);
   const [adminTab, setAdminTab] = useState('all');
@@ -389,30 +394,42 @@ export default function App() {
         <aside
           className={`
             ${mobileTab === 'list' ? 'flex' : 'hidden'}
-            md:flex w-full md:w-96 lg:w-[420px] bg-white border-r border-stone-200 flex-col shrink-0 z-20 shadow-xs
+            ${isSidebarCollapsed ? 'md:hidden' : 'md:flex'}
+            w-full md:w-96 lg:w-[420px] bg-white border-r border-stone-200 flex-col shrink-0 z-20 shadow-xs
           `}
         >
           {/* 상단 검색 & 필터 영역 */}
           <div className="p-3.5 border-b border-stone-100 space-y-2.5 bg-stone-50/50">
-            {/* 검색창 */}
-            <div className="relative">
-              <Search className="w-4 h-4 absolute left-3 top-2.5 text-stone-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="식당명, 대표 메뉴(육회비빔밥, 짬뽕, 순대국)..."
-                className="w-full pl-9 pr-8 py-2 text-xs bg-white border border-stone-200 rounded-xl focus:ring-2 focus:ring-orange-500/40 focus:outline-none transition"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-600 text-xs"
-                >
-                  ✕
-                </button>
-              )}
-        </div>
+            {/* 검색창 + 데스크톱 목록 접기 버튼 */}
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 absolute left-3 top-2.5 text-stone-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="식당명, 대표 메뉴(육회비빔밥, 짬뽕, 순대국)..."
+                  className="w-full pl-9 pr-8 py-2 text-xs bg-white border border-stone-200 rounded-xl focus:ring-2 focus:ring-orange-500/40 focus:outline-none transition"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-600 text-xs"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSidebarCollapsed(true)}
+                className="hidden md:flex items-center justify-center p-2 rounded-xl border border-stone-200 bg-white text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition shrink-0"
+                title="식당 목록 접기"
+                aria-label="식당 목록 접기"
+              >
+                <PanelLeftClose className="w-4 h-4" />
+              </button>
+            </div>
 
             {/* 필터 칩: 검증 맛집 토글 & 예산 조절 */}
             <div className="flex items-center gap-2">
@@ -529,7 +546,7 @@ export default function App() {
                               {lowestPrice.toLocaleString()}원~
                         </div>
                             <span className="text-[10px] text-stone-400">
-                              9천원 이하 {budgetMenus.length}종
+                              {budgetLimit.toLocaleString()}원 이하 {budgetMenus.length}종
                             </span>
                           </>
                         ) : (
@@ -577,6 +594,31 @@ export default function App() {
             md:flex flex-1 h-full relative overflow-hidden bg-stone-100 flex-col
           `}
         >
+          {/* 데스크톱 좌측 목록 접기/펼치기 핸들 */}
+          <button
+            type="button"
+            onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+            className={`hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-30 items-center bg-white/95 backdrop-blur-md hover:bg-white border border-l-0 border-stone-200/90 transition active:scale-95 ${
+              isSidebarCollapsed
+                ? 'pl-2 pr-2.5 py-2.5 rounded-r-2xl shadow-lg gap-1.5 text-xs font-bold text-stone-700 hover:text-orange-600'
+                : 'w-6 h-14 justify-center rounded-r-xl shadow-md text-stone-500 hover:text-orange-600'
+            }`}
+            title={isSidebarCollapsed ? '식당 목록 펼치기' : '식당 목록 접기'}
+            aria-label={isSidebarCollapsed ? '식당 목록 펼치기' : '식당 목록 접기'}
+          >
+            {isSidebarCollapsed ? (
+              <>
+                <PanelLeftOpen className="w-4 h-4 text-orange-600 shrink-0" />
+                <span>목록</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-stone-100 text-stone-600 tabular-nums">
+                  {filteredRestaurants.length}
+                </span>
+              </>
+            ) : (
+              <ChevronLeft className="w-4 h-4" />
+            )}
+          </button>
+
           <NaverMapView
             restaurants={filteredRestaurants}
             selectedRestaurant={selectedRestaurant}

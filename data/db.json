@@ -2888,6 +2888,574 @@
         }
       ],
       "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-21",
+      "region": "yatap",
+      "name": "인더비엣 야탑직영점",
+      "category": "기타",
+      "address": "경기 성남시 분당구 성남대로926번길 6 야탑 대덕프라자 2층 207호, 208호",
+      "lat": 37.4120006,
+      "lng": 127.1297342,
+      "phone": "",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/1211744208",
+      "budgetFriendly": true,
+      "avgPrice": 9500,
+      "rating": 4.5,
+      "isTopPick": true,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "쌀국수",
+        "면추가무료",
+        "1만원이하",
+        "야탑역1번출구"
+      ],
+      "description": "야탑역 1번 출구 대덕프라자 2층! 진한 육수의 소고기 양지차돌 쌀국수를 9,500원(면 추가 무료)에 즐길 수 있는 곳.",
+      "menus": [
+        {
+          "id": "m-yt-21-1",
+          "name": "소고기 양지차돌 쌀국수",
+          "price": 9500,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-22",
+      "region": "yatap",
+      "name": "백소정 야탑역점",
+      "category": "일식",
+      "address": "경기 성남시 분당구 야탑로75번길 15 101-2호, 104호",
+      "lat": 37.4112471,
+      "lng": 127.126765,
+      "phone": "031-8039-7788",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/1352205297",
+      "budgetFriendly": true,
+      "avgPrice": 9400,
+      "rating": 4.5,
+      "isTopPick": true,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "소바",
+        "카레",
+        "1만원이하",
+        "혼밥추천"
+      ],
+      "description": "깔끔한 일식 한상! 키소카레(8,900원)와 냉소바/자루소바(9,900원)를 1만원 이하로 즐길 수 있습니다.",
+      "menus": [
+        {
+          "id": "m-yt-22-1",
+          "name": "키소카레",
+          "price": 8900,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-22-2",
+          "name": "냉소바 / 자루소바",
+          "price": 9900,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-22-3",
+          "name": "로스카츠",
+          "price": 11500,
+          "isRecommended": false,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-23",
+      "region": "yatap",
+      "name": "코이라멘 야탑점",
+      "category": "일식",
+      "address": "경기 성남시 분당구 야탑로69번길 18 1층 104호",
+      "lat": 37.4116441,
+      "lng": 127.1266847,
+      "phone": "031-781-3339",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/1107450329",
+      "budgetFriendly": true,
+      "avgPrice": 9750,
+      "rating": 4.5,
+      "isTopPick": false,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "차슈덮밥",
+        "냉소바",
+        "1만원이하",
+        "혼밥"
+      ],
+      "description": "야탑 먹자골목 인기 일식점! 들기름냉소바(9,500원)와 차슈덮밥(10,000원)이 1만원 예산에 딱 맞습니다.",
+      "menus": [
+        {
+          "id": "m-yt-23-1",
+          "name": "들기름냉소바 / 냉모밀",
+          "price": 9500,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-23-2",
+          "name": "차슈덮밥",
+          "price": 10000,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-23-3",
+          "name": "돈코츠라멘 (오리지날)",
+          "price": 10500,
+          "isRecommended": false,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-24",
+      "region": "yatap",
+      "name": "모노끼 야탑본점",
+      "category": "일식",
+      "address": "경기 성남시 분당구 야탑로69번길 24-6",
+      "lat": 37.4117586,
+      "lng": 127.1273019,
+      "phone": "031-702-2929",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/35722234",
+      "budgetFriendly": true,
+      "avgPrice": 8250,
+      "rating": 4.4,
+      "isTopPick": false,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "냉모밀",
+        "우동",
+        "야탑터줏대감",
+        "1만원이하"
+      ],
+      "description": "야탑 터줏대감 돈까스·모밀 전문점! 유부우동(7,500원)과 냉모밀/판모밀(9,000원)을 1만원 이하로 즐길 수 있습니다.",
+      "menus": [
+        {
+          "id": "m-yt-24-1",
+          "name": "유부우동",
+          "price": 7500,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-24-2",
+          "name": "냉모밀 / 판모밀",
+          "price": 9000,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-24-3",
+          "name": "로스까스",
+          "price": 12000,
+          "isRecommended": false,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-25",
+      "region": "yatap",
+      "name": "담소소사골순대육개장 야탑점",
+      "category": "국밥",
+      "address": "경기 성남시 분당구 야탑로69번길 24-6 두만프라자",
+      "lat": 37.4117551,
+      "lng": 127.127387,
+      "phone": "031-703-1821",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/33068086",
+      "budgetFriendly": true,
+      "avgPrice": 9500,
+      "rating": 4.4,
+      "isTopPick": false,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "소사골순대국",
+        "국밥",
+        "1만원이하",
+        "든든한한끼"
+      ],
+      "description": "소사골 육수로 깔끔하고 깊은 국물을 내는 순대국 전문점! 우순대국·일품순대국을 9,500원대에 맛볼 수 있습니다.",
+      "menus": [
+        {
+          "id": "m-yt-25-1",
+          "name": "우(牛)순대국 (소사골)",
+          "price": 9500,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-25-2",
+          "name": "일품순대국 (소사골)",
+          "price": 9500,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-25-3",
+          "name": "담소 육개장",
+          "price": 10500,
+          "isRecommended": false,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-26",
+      "region": "yatap",
+      "name": "야탑1번순대국",
+      "category": "국밥",
+      "address": "경기 성남시 분당구 장미로100번길 15-12 1층",
+      "lat": 37.4122093,
+      "lng": 127.1324985,
+      "phone": "",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/1754291606",
+      "budgetFriendly": true,
+      "avgPrice": 8000,
+      "rating": 4.4,
+      "isTopPick": true,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "순대국",
+        "8천원",
+        "1만원이하",
+        "가성비국밥"
+      ],
+      "description": "맛고을 공영주차장 앞 가성비 순대국 맛집! 잡내 없이 진한 순대국이 8,000원.",
+      "menus": [
+        {
+          "id": "m-yt-26-1",
+          "name": "순대국",
+          "price": 8000,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-27",
+      "region": "yatap",
+      "name": "장수본가해장국 야탑점",
+      "category": "국밥",
+      "address": "경기 성남시 분당구 야탑로69번길 18 동아프라자 106, 107호",
+      "lat": 37.4115078,
+      "lng": 127.1266982,
+      "phone": "031-781-0321",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/1132668331",
+      "budgetFriendly": true,
+      "avgPrice": 10000,
+      "rating": 4.3,
+      "isTopPick": false,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "차돌순두부",
+        "해장국",
+        "1만원이하",
+        "야탑먹자골목"
+      ],
+      "description": "동아프라자 1층 해장국 전문점! 차돌박이순두부 10,000원으로 든든한 점심 한 끼 해결 가능.",
+      "menus": [
+        {
+          "id": "m-yt-27-1",
+          "name": "차돌박이순두부",
+          "price": 10000,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-27-2",
+          "name": "양선지해장국",
+          "price": 11000,
+          "isRecommended": false,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-28",
+      "region": "yatap",
+      "name": "왕노가",
+      "category": "한식",
+      "address": "경기 성남시 분당구 장미로100번길 20 1층",
+      "lat": 37.4120947,
+      "lng": 127.1316035,
+      "phone": "",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/36973883",
+      "budgetFriendly": true,
+      "avgPrice": 8000,
+      "rating": 4.4,
+      "isTopPick": true,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "제육쌈밥",
+        "무한리필",
+        "가성비끝판왕",
+        "1만원이하"
+      ],
+      "description": "평일 점심 제육쌈밥 무한리필 1인 8,000원(2인 이상 주문)! 야탑 직장인 가성비 점심 성지.",
+      "menus": [
+        {
+          "id": "m-yt-28-1",
+          "name": "평일 점심 제육쌈밥 무한리필 (2인 이상)",
+          "price": 8000,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-29",
+      "region": "yatap",
+      "name": "만복식탁",
+      "category": "한식",
+      "address": "경기 성남시 분당구 장미로48번길 14",
+      "lat": 37.4124835,
+      "lng": 127.1256667,
+      "phone": "031-707-9435",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/1674997525",
+      "budgetFriendly": true,
+      "avgPrice": 7500,
+      "rating": 4.4,
+      "isTopPick": true,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "집밥백반",
+        "순두부찌개",
+        "제육볶음",
+        "혼밥환영"
+      ],
+      "description": "엔즈빌 라인 정갈한 집밥 스타일 한식! 얼큰순두부찌개(7,000원)와 제육볶음(8,000원)에 나물 반찬이 일품.",
+      "menus": [
+        {
+          "id": "m-yt-29-1",
+          "name": "얼큰순두부찌개",
+          "price": 7000,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-29-2",
+          "name": "제육볶음",
+          "price": 8000,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-30",
+      "region": "yatap",
+      "name": "싸움의고수 익스프레스 분당야탑점",
+      "category": "한식",
+      "address": "경기 성남시 분당구 매화로 38 1층 102호",
+      "lat": 37.4109329,
+      "lng": 127.1341744,
+      "phone": "031-701-4634",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/1341549818",
+      "budgetFriendly": true,
+      "avgPrice": 9200,
+      "rating": 4.3,
+      "isTopPick": false,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "1인보쌈",
+        "혼밥전문",
+        "1만원이하",
+        "매화로"
+      ],
+      "description": "눈치 보지 않고 혼자 즐기는 1인 보쌈 정식! S·M 사이즈 모두 1만원 이하로 든든하게 해결 가능.",
+      "menus": [
+        {
+          "id": "m-yt-30-1",
+          "name": "1인 보쌈 (S)",
+          "price": 8500,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-30-2",
+          "name": "1인 보쌈 (M)",
+          "price": 9900,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-31",
+      "region": "yatap",
+      "name": "카레공방 야탑점",
+      "category": "일식",
+      "address": "경기 성남시 분당구 야탑로69번길 8 한주코아 1층",
+      "lat": 37.41053,
+      "lng": 127.126953,
+      "phone": "031-707-9304",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/13284704",
+      "budgetFriendly": true,
+      "avgPrice": 8500,
+      "rating": 4.4,
+      "isTopPick": false,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "일본식카레",
+        "카레리필",
+        "1만원이하",
+        "혼밥"
+      ],
+      "description": "한주코아 1층 일본식 카레 전문점! 공방카레 기본(8,500원) 주문 시 카레 소스 리필 가능.",
+      "menus": [
+        {
+          "id": "m-yt-31-1",
+          "name": "공방카레 (기본)",
+          "price": 8500,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-31-2",
+          "name": "버섯공방카레",
+          "price": 10500,
+          "isRecommended": false,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-31-3",
+          "name": "수제 돈까스카레",
+          "price": 12000,
+          "isRecommended": false,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-32",
+      "region": "yatap",
+      "name": "김가네 야탑역점",
+      "category": "분식",
+      "address": "경기 성남시 분당구 성남대로925번길 37 한승베네피아오피스텔",
+      "lat": 37.412205,
+      "lng": 127.124577,
+      "phone": "031-781-5004",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/11761033",
+      "budgetFriendly": true,
+      "avgPrice": 7600,
+      "rating": 4.2,
+      "isTopPick": false,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "김밥",
+        "라볶이",
+        "우동",
+        "1만원이하"
+      ],
+      "description": "한승베네피아오피스텔 1층! 김가네김밥·라볶이부터 왕새우튀김우동(10,000원)까지 전천후 분식 점심.",
+      "menus": [
+        {
+          "id": "m-yt-32-1",
+          "name": "김가네김밥",
+          "price": 5500,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-32-2",
+          "name": "참치마요김밥",
+          "price": 6500,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-32-3",
+          "name": "라볶이",
+          "price": 8500,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-32-4",
+          "name": "왕새우튀김우동",
+          "price": 10000,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
+    },
+    {
+      "id": "yatap-33",
+      "region": "yatap",
+      "name": "역전국수 야탑터미널점",
+      "category": "분식",
+      "address": "경기 성남시 분당구 성남대로925번길 16",
+      "lat": 37.4131098,
+      "lng": 127.1273427,
+      "phone": "031-703-0308",
+      "naverMapUrl": "https://map.naver.com/p/entry/place/1369343782",
+      "budgetFriendly": true,
+      "avgPrice": 6000,
+      "rating": 4.2,
+      "isTopPick": false,
+      "verifiedByUser": false,
+      "needsVerification": false,
+      "tags": [
+        "멸치국수",
+        "비빔밥",
+        "테마폴리스",
+        "초스피드"
+      ],
+      "description": "성남종합버스터미널(테마폴리스) 내 초스피드 가성비 국수·비빔밥! 6,000원대로 빠르고 가볍게 한 끼.",
+      "menus": [
+        {
+          "id": "m-yt-33-1",
+          "name": "멸치국수",
+          "price": 6000,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-33-2",
+          "name": "비빔국수",
+          "price": 6000,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        },
+        {
+          "id": "m-yt-33-3",
+          "name": "야채비빔밥",
+          "price": 6000,
+          "isRecommended": true,
+          "updatedDate": "2026-12-10"
+        }
+      ],
+      "updatedAt": "2026-12-10"
     }
   ],
   "requests": [

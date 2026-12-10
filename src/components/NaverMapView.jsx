@@ -1,7 +1,71 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MapPin, Navigation, Sparkles, AlertCircle, RefreshCw, KeyRound, ExternalLink, Eye, EyeOff } from 'lucide-react';
+import { MapPin, Navigation, Sparkles, AlertCircle, RefreshCw, KeyRound, ExternalLink, Eye, EyeOff, X, Layers } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { REGIONS, DEFAULT_REGION } from '../data/regions';
+
+function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getMercatorPixel(lat, lng, zoom) {
+  const scale = 256 * Math.pow(2, zoom);
+  const x = ((lng + 180) / 360) * scale;
+  const clampedLat = Math.max(-85, Math.min(85, lat));
+  const sinLat = Math.sin((clampedLat * Math.PI) / 180);
+  const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+  return { x, y };
+}
+
+/**
+ * 지도상 위치가 겹치는 식당들을 하나의 대표 마커 + 추가 개수(+N) 그룹으로 묶습니다.
+ */
+function groupOverlappingRestaurants(restaurants, getPoint, threshold, selectedId) {
+  const clusters = [];
+
+  for (const r of restaurants) {
+    if (typeof r.lat !== 'number' || typeof r.lng !== 'number') continue;
+    const pt = getPoint(r);
+    let matched = null;
+
+    for (const cluster of clusters) {
+      const dx = (pt.x - cluster.point.x) / 1.6;
+      const dy = pt.y - cluster.point.y;
+      if (Math.hypot(dx, dy) <= threshold) {
+        matched = cluster;
+        break;
+      }
+    }
+
+    if (matched) {
+      matched.items.push(r);
+    } else {
+      clusters.push({ point: pt, items: [r] });
+    }
+  }
+
+  return clusters.map((cluster) => {
+    const sorted = [...cluster.items].sort((a, b) => {
+      if (a.id === selectedId) return -1;
+      if (b.id === selectedId) return 1;
+      const aTop = a.verifiedByUser || a.isTopPick ? 1 : 0;
+      const bTop = b.verifiedByUser || b.isTopPick ? 1 : 0;
+      if (aTop !== bTop) return bTop - aTop;
+      const aMenus = a.menus && a.menus.length > 0 ? 1 : 0;
+      const bMenus = b.menus && b.menus.length > 0 ? 1 : 0;
+      return bMenus - aMenus;
+    });
+    return {
+      representative: sorted[0],
+      items: sorted,
+      extraCount: sorted.length - 1,
+    };
+  });
+}
 
 export default function NaverMapView({
   restaurants = [],
@@ -27,6 +91,9 @@ export default function NaverMapView({
   const [errorMessage, setErrorMessage] = useState('');
   // 지도 마커 겹침 방지 필터: 'verified' (검증 점심 맛집만 깔끔하게) vs 'all' (전체)
   const [mapFilterMode, setMapFilterMode] = useState('verified');
+  const [mapZoom, setMapZoom] = useState(region.zoom || 16);
+  // 겹친 위치 마커 클릭 시 펼쳐지는 식당 선택 리스트
+  const [overlapGroup, setOverlapGroup] = useState(null);
 
   // 네이버 지도 스크립트 동적 로드
   useEffect(() => {
@@ -90,10 +157,38 @@ export default function NaverMapView({
 
       const map = new window.naver.maps.Map(mapContainerRef.current, mapOptions);
       naverMapInstance.current = map;
+      setMapZoom(map.getZoom());
+
+      window.naver.maps.Event.addListener(map, 'zoom_changed', () => {
+        setMapZoom(map.getZoom());
+      });
     } catch (err) {
       console.error('Failed to init naver map', err);
       setSdkError(true);
     }
+  }, [sdkLoaded]);
+
+  // 사이드바/상세 패널 토글로 지도 컨테이너 크기가 바뀔 때 네이버 지도 크기 재계산
+  useEffect(() => {
+    if (!sdkLoaded || !mapContainerRef.current || !naverMapInstance.current || !window.naver?.maps) return;
+    if (typeof ResizeObserver === 'undefined') return;
+
+    const map = naverMapInstance.current;
+    const container = mapContainerRef.current;
+
+    const observer = new ResizeObserver(() => {
+      try {
+        const { width, height } = container.getBoundingClientRect();
+        if (width > 0 && height > 0 && typeof map.setSize === 'function') {
+          map.setSize(new window.naver.maps.Size(width, height));
+        }
+      } catch {
+        // ignore resize errors before map initialization settles
+      }
+    });
+
+    observer.observe(container);
+    return () => observer.disconnect();
   }, [sdkLoaded]);
 
   // 지역 변경 시 중심 좌표, 줌 및 지하철역 마커 갱신
@@ -122,8 +217,11 @@ export default function NaverMapView({
 
     if (prevRegionIdRef.current !== region.id) {
       prevRegionIdRef.current = region.id;
+      const nextZoom = region.zoom || 16;
       map.setCenter(new window.naver.maps.LatLng(region.center.lat, region.center.lng));
-      map.setZoom(region.zoom || 16);
+      map.setZoom(nextZoom);
+      setMapZoom(nextZoom);
+      setOverlapGroup(null);
     }
   }, [sdkLoaded, region]);
 
@@ -142,7 +240,14 @@ export default function NaverMapView({
       ? restaurants.filter((r) => (r.menus && r.menus.length > 0) || r.id === selectedRestaurant?.id)
       : restaurants;
 
-    targetRestaurants.forEach((restaurant) => {
+    const groups = groupOverlappingRestaurants(
+      targetRestaurants,
+      (r) => getMercatorPixel(r.lat, r.lng, mapZoom),
+      28,
+      selectedRestaurant?.id
+    );
+
+    groups.forEach(({ representative: restaurant, items, extraCount }) => {
       const isSelected = selectedRestaurant?.id === restaurant.id;
       const isTop = restaurant.verifiedByUser || restaurant.isTopPick;
       const hasMenus = restaurant.menus && restaurant.menus.length > 0;
@@ -151,9 +256,10 @@ export default function NaverMapView({
         ? Math.min(...budgetMenus.map((m) => m.price))
         : (hasMenus ? Math.min(...restaurant.menus.map((m) => m.price)) : null);
       const hasBudgetMenu = budgetMenus.length > 0;
+      const isStacked = extraCount > 0;
 
       // 선택된 식당은 최상단 zIndex 및 독보적 강조 색상
-      const zIndex = isSelected ? 100000 : isTop ? 800 : hasMenus ? 200 : 50;
+      const zIndex = isSelected ? 100000 : isStacked ? 950 : isTop ? 800 : hasMenus ? 200 : 50;
 
       const themeColor = isSelected
         ? '#ea580c' // 활성 오렌지
@@ -168,6 +274,39 @@ export default function NaverMapView({
             ${minPrice.toLocaleString()}원
           </span>`
         : '';
+
+      const overlapBadgeHtml = isStacked
+        ? `<span style="
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: ${isSelected ? '#ffffff' : '#f59e0b'};
+            color: ${isSelected ? '#ea580c' : '#1c1917'};
+            border: 2px solid ${isSelected ? '#ea580c' : '#ffffff'};
+            border-radius: 9999px;
+            padding: 0 5px;
+            min-width: 22px;
+            height: 19px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 1;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+            font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+          ">+${extraCount}</span>`
+        : '';
+
+      const stackedCardShadow = isStacked
+        ? isSelected
+          ? '3px 3px 0 0 rgba(255,255,255,0.95), 5px 5px 0 0 rgba(234,88,12,0.5), 0 0 0 4px rgba(234, 88, 12, 0.7), 0 4px 12px rgba(0,0,0,0.3)'
+          : '3px 3px 0 0 rgba(255,255,255,0.95), 5px 5px 0 0 rgba(28,25,23,0.32)'
+        : isSelected
+        ? '0 0 0 4px rgba(234, 88, 12, 0.7), 0 4px 12px rgba(0,0,0,0.3)'
+        : 'none';
+
+      const safeName = escapeHtml(restaurant.name);
 
       // transform: translate(-50%, -100%) 로 마커 하단 뾰족침이 정확한 위/경도 좌표에 일치하도록 구현
       // 선택된 식당은 scale(1.18)과 강력한 외곽선으로 최상단에서 돋보이게 처리
@@ -187,6 +326,7 @@ export default function NaverMapView({
         ">
           <!-- 선택된 툴팁 본체 (최상단 강조 링) -->
           <div style="
+            position: relative;
             background: #ea580c;
             color: #ffffff;
             padding: 6px 11px;
@@ -200,11 +340,12 @@ export default function NaverMapView({
             white-space: nowrap;
             font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
             letter-spacing: -0.2px;
-            box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.7), 0 4px 12px rgba(0,0,0,0.3);
+            box-shadow: ${stackedCardShadow};
           ">
             <span style="font-size: 12px;">📍</span>
-            <span>${restaurant.name}</span>
+            <span>${safeName}</span>
             ${priceBadgeHtml}
+            ${overlapBadgeHtml}
           </div>
 
           <!-- 꼬리침 -->
@@ -229,7 +370,7 @@ export default function NaverMapView({
           "></div>
         </div>
       `
-        : !hasMenus && mapFilterMode === 'all'
+        : !hasMenus && !isStacked && mapFilterMode === 'all'
         ? `
         <!-- 메뉴 미등록 식당은 시야를 가리지 않도록 아담한 미니 도트 핀으로 표시 -->
         <div style="
@@ -242,7 +383,7 @@ export default function NaverMapView({
           filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
           transition: transform 0.15s ease;
           user-select: none;
-        " title="${restaurant.name}">
+        " title="${safeName}">
           <div style="
             background: #64748b;
             color: #ffffff;
@@ -255,7 +396,7 @@ export default function NaverMapView({
             font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
             opacity: 0.85;
           ">
-            <span>${restaurant.name}</span>
+            <span>${safeName}</span>
           </div>
           <div style="
             width: 0;
@@ -289,6 +430,7 @@ export default function NaverMapView({
         ">
           <!-- 툴팁 본체 -->
           <div style="
+            position: relative;
             background: ${themeColor};
             color: #ffffff;
             padding: 5px 9px;
@@ -302,10 +444,12 @@ export default function NaverMapView({
             white-space: nowrap;
             font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
             letter-spacing: -0.2px;
+            box-shadow: ${stackedCardShadow};
           ">
             ${isTop ? '<span style="color: #fbbf24; font-size: 11px;">⭐</span>' : restaurant.needsVerification ? '<span style="font-size: 10px; opacity: 0.9;">🔍</span>' : ''}
-            <span>${restaurant.name}</span>
+            <span>${safeName}</span>
             ${priceBadgeHtml}
+            ${overlapBadgeHtml}
           </div>
 
           <!-- 위치를 정확히 가리키는 꼬리침 (화살표 팁) -->
@@ -344,11 +488,16 @@ export default function NaverMapView({
       window.naver.maps.Event.addListener(marker, 'click', () => {
         onSelectRestaurant(restaurant);
         map.panTo(new window.naver.maps.LatLng(restaurant.lat, restaurant.lng));
+        if (isStacked) {
+          setOverlapGroup({ regionId: region.id, filterMode: mapFilterMode, items });
+        } else {
+          setOverlapGroup(null);
+        }
       });
 
       markersRef.current.push(marker);
     });
-  }, [restaurants, selectedRestaurant, budgetLimit, sdkLoaded, mapFilterMode]);
+  }, [restaurants, selectedRestaurant, budgetLimit, sdkLoaded, mapFilterMode, mapZoom, region.id]);
 
   // 선택된 식당 위치로 지도 이동
   useEffect(() => {
@@ -369,6 +518,21 @@ export default function NaverMapView({
     setShowKeyModal(false);
   };
 
+  const activeOverlapGroup = (() => {
+    if (!overlapGroup || overlapGroup.regionId !== region.id || overlapGroup.filterMode !== mapFilterMode) {
+      return null;
+    }
+    const restaurantMap = new Map(restaurants.map((r) => [r.id, r]));
+    const currentItems = overlapGroup.items
+      .map((item) => restaurantMap.get(item.id))
+      .filter(Boolean);
+    if (currentItems.length <= 1) return null;
+    if (selectedRestaurant && !currentItems.some((item) => item.id === selectedRestaurant.id)) {
+      return null;
+    }
+    return currentItems;
+  })();
+
   return (
     <div className="relative w-full h-full min-h-[350px] flex-1 overflow-hidden bg-stone-100 flex flex-col">
       {/* 지도 상단 오버레이 컨트롤 바 */}
@@ -376,7 +540,10 @@ export default function NaverMapView({
         {/* 마커 겹침 방지 토글 칩: 추천 맛집만 깔끔하게 보기 / 전체 보기 */}
         <div className="bg-white/95 backdrop-blur-md p-1 rounded-2xl shadow-lg border border-stone-200/90 pointer-events-auto flex items-center gap-1">
           <button
-            onClick={() => setMapFilterMode('verified')}
+            onClick={() => {
+              setMapFilterMode('verified');
+              setOverlapGroup(null);
+            }}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
               mapFilterMode === 'verified'
                 ? 'bg-orange-600 text-white shadow-sm'
@@ -392,7 +559,10 @@ export default function NaverMapView({
           </button>
 
           <button
-            onClick={() => setMapFilterMode('all')}
+            onClick={() => {
+              setMapFilterMode('all');
+              setOverlapGroup(null);
+            }}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
               mapFilterMode === 'all'
                 ? 'bg-stone-900 text-white shadow-sm'
@@ -433,6 +603,67 @@ export default function NaverMapView({
         )}
       </div>
 
+      {/* 겹친 위치 식당 선택 팝오버 카드 */}
+      {activeOverlapGroup && (
+        <div className="absolute top-16 left-3 right-3 sm:right-auto sm:w-72 z-30 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-stone-200/90 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="px-3.5 py-2.5 bg-stone-50/90 border-b border-stone-100 flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-amber-500" />
+              <span className="text-xs font-black text-stone-800">
+                겹친 위치 식당 ({activeOverlapGroup.length}곳)
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOverlapGroup(null)}
+              className="p-1 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-200/60 transition"
+              title="닫기"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="max-h-56 overflow-y-auto p-1.5 space-y-1">
+            {activeOverlapGroup.map((item) => {
+              const isItemSelected = selectedRestaurant?.id === item.id;
+              const isItemTop = item.verifiedByUser || item.isTopPick;
+              const itemMenus = item.menus || [];
+              const itemBudgetMenus = itemMenus.filter((m) => m.price <= budgetLimit);
+              const itemMinPrice = itemBudgetMenus.length > 0
+                ? Math.min(...itemBudgetMenus.map((m) => m.price))
+                : (itemMenus.length > 0 ? Math.min(...itemMenus.map((m) => m.price)) : null);
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectRestaurant(item)}
+                  className={`w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${
+                    isItemSelected
+                      ? 'bg-orange-50 border-orange-400 shadow-xs'
+                      : 'bg-white hover:bg-stone-50 border-stone-100'
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1 truncate">
+                      {isItemTop && <span className="text-[11px] shrink-0">⭐</span>}
+                      <span className={`text-xs font-bold truncate ${isItemSelected ? 'text-orange-700' : 'text-stone-800'}`}>
+                        {item.name}
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-stone-400">{item.category}</span>
+                  </div>
+                  <span className={`text-[11px] font-extrabold shrink-0 tabular-nums ${
+                    itemMinPrice !== null ? 'text-orange-600' : 'text-stone-400 font-semibold'
+                  }`}>
+                    {itemMinPrice !== null ? `${itemMinPrice.toLocaleString()}원~` : '정보 없음'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* 네이버 지도 컨테이너 (SDK 활성화 시) */}
       {clientId && !sdkError ? (
         <div ref={mapContainerRef} className="w-full h-full flex-1" />
@@ -442,6 +673,9 @@ export default function NaverMapView({
           restaurants={restaurants}
           selectedRestaurant={selectedRestaurant}
           onSelectRestaurant={onSelectRestaurant}
+          onSelectOverlapGroup={(items) =>
+            setOverlapGroup(items ? { regionId: region.id, filterMode: mapFilterMode, items } : null)
+          }
           budgetLimit={budgetLimit}
           onOpenKeyModal={() => setShowKeyModal(true)}
           mapFilterMode={mapFilterMode}
@@ -551,6 +785,7 @@ function InteractiveMockMap({
   restaurants,
   selectedRestaurant,
   onSelectRestaurant,
+  onSelectOverlapGroup = () => {},
   budgetLimit,
   onOpenKeyModal,
   mapFilterMode = 'verified',
@@ -558,12 +793,20 @@ function InteractiveMockMap({
 }) {
   const { minLat, maxLat, minLng, maxLng } = region.mockBounds;
 
-  const toPercent = (lat, lng) => {
-    const x = ((lng - minLng) / (maxLng - minLng)) * 100;
-    const y = 100 - ((lat - minLat) / (maxLat - minLat)) * 100; // 위도가 높을수록 위쪽(0%)
+  const toPercentCoords = (lat, lng) => {
+    const rawX = ((lng - minLng) / (maxLng - minLng)) * 100;
+    const rawY = 100 - ((lat - minLat) / (maxLat - minLat)) * 100; // 위도가 높을수록 위쪽(0%)
     return {
-      left: `${Math.min(Math.max(x, 8), 92)}%`,
-      top: `${Math.min(Math.max(y, 8), 92)}%`,
+      x: Math.min(Math.max(rawX, 8), 92),
+      y: Math.min(Math.max(rawY, 8), 92),
+    };
+  };
+
+  const toPercent = (lat, lng) => {
+    const { x, y } = toPercentCoords(lat, lng);
+    return {
+      left: `${x}%`,
+      top: `${y}%`,
     };
   };
 
@@ -575,6 +818,13 @@ function InteractiveMockMap({
   const targetRestaurants = mapFilterMode === 'verified'
     ? restaurants.filter((r) => (r.menus && r.menus.length > 0) || r.id === selectedRestaurant?.id)
     : restaurants;
+
+  const groupedRestaurants = groupOverlappingRestaurants(
+    targetRestaurants,
+    (r) => toPercentCoords(r.lat, r.lng),
+    4.2,
+    selectedRestaurant?.id
+  );
 
   return (
     <div className="relative w-full h-full flex-1 overflow-hidden select-none bg-[#e8ecf2]">
@@ -608,7 +858,7 @@ function InteractiveMockMap({
       </div>
 
       {/* 식당 마커 핀들 (위치 좌표와 툴팁 100% 일치) */}
-      {targetRestaurants.map((restaurant) => {
+      {groupedRestaurants.map(({ representative: restaurant, items, extraCount }) => {
         const pos = toPercent(restaurant.lat, restaurant.lng);
         const isSelected = selectedRestaurant?.id === restaurant.id;
         const isTop = restaurant.verifiedByUser || restaurant.isTopPick;
@@ -618,10 +868,13 @@ function InteractiveMockMap({
           ? Math.min(...budgetMenus.map((m) => m.price))
           : (hasMenus ? Math.min(...restaurant.menus.map((m) => m.price)) : null);
         const meetsBudget = budgetMenus.length > 0;
+        const isStacked = extraCount > 0;
 
         // 선택된 식당은 최상단 z-[9999] 및 강조 스타일 적용
         const zIndexClass = isSelected
           ? 'z-[9999] scale-125'
+          : isStacked
+          ? 'z-40 hover:scale-105'
           : isTop
           ? 'z-30 hover:scale-105'
           : hasMenus
@@ -644,12 +897,17 @@ function InteractiveMockMap({
           ? 'border-t-emerald-600'
           : 'border-t-slate-600';
 
-        // 메뉴 미등록 식당은 시야 방지용 미니 핀 도트로 렌더링 (선택 시에는 풀 뱃지)
-        if (!hasMenus && !isSelected && mapFilterMode === 'all') {
+        const handleMarkerClick = () => {
+          onSelectRestaurant(restaurant);
+          onSelectOverlapGroup(isStacked ? items : null);
+        };
+
+        // 메뉴 미등록 단일 식당은 시야 방지용 미니 핀 도트로 렌더링 (겹치거나 선택 시에는 풀 뱃지)
+        if (!hasMenus && !isSelected && !isStacked && mapFilterMode === 'all') {
           return (
             <button
               key={restaurant.id}
-              onClick={() => onSelectRestaurant(restaurant)}
+              onClick={handleMarkerClick}
               style={{ left: pos.left, top: pos.top }}
               title={restaurant.name}
               className="absolute -translate-x-1/2 -translate-y-full z-10 group transition-all duration-150 flex flex-col items-center pointer-events-auto hover:z-50 hover:scale-125"
@@ -666,13 +924,19 @@ function InteractiveMockMap({
         return (
           <button
             key={restaurant.id}
-            onClick={() => onSelectRestaurant(restaurant)}
+            onClick={handleMarkerClick}
             style={{ left: pos.left, top: pos.top }}
             className={`absolute -translate-x-1/2 -translate-y-full transition-all duration-200 flex flex-col items-center pointer-events-auto ${zIndexClass}`}
           >
-            {/* 툴팁 본체 */}
+            {/* 툴팁 본체 (겹침 시 카드 겹침 그림자 + +N 뱃지) */}
             <div
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl shadow-lg border-2 text-xs font-bold transition-all whitespace-nowrap ${pinColor}`}
+              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-xl shadow-lg border-2 text-xs font-bold transition-all whitespace-nowrap ${pinColor} ${
+                isStacked
+                  ? isSelected
+                    ? '[box-shadow:3px_3px_0_0_rgba(255,255,255,0.95),5px_5px_0_0_rgba(234,88,12,0.5)]'
+                    : '[box-shadow:3px_3px_0_0_rgba(255,255,255,0.95),5px_5px_0_0_rgba(28,25,23,0.32)]'
+                  : ''
+              }`}
             >
               {isSelected ? (
                 <span className="text-[12px]">📍</span>
@@ -685,6 +949,17 @@ function InteractiveMockMap({
               {minPrice !== null && isFinite(minPrice) && (
                 <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-md font-extrabold tabular-nums">
                   {minPrice.toLocaleString()}원
+                </span>
+              )}
+              {isStacked && (
+                <span
+                  className={`absolute -top-2 -right-2 min-w-[22px] h-[19px] px-1.5 rounded-full text-[10px] font-black flex items-center justify-center border-2 shadow-md leading-none ${
+                    isSelected
+                      ? 'bg-white text-orange-600 border-orange-600'
+                      : 'bg-amber-400 text-stone-950 border-white'
+                  }`}
+                >
+                  +{extraCount}
                 </span>
               )}
             </div>
@@ -711,7 +986,7 @@ function InteractiveMockMap({
           <span>{region.title}</span>
         </div>
         <p className="text-[11px] text-gray-500 leading-snug">
-          {region.stationName} 중심 9,000원 이하 맛집을 한눈에 확인할 수 있습니다.
+          {region.stationName} 중심 {budgetLimit.toLocaleString()}원 이하 맛집을 한눈에 확인할 수 있습니다.
         </p>
       </div>
     </div>

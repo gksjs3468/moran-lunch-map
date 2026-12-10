@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { CATEGORIES } from '../data/initialRestaurants';
-import { REGIONS, REGION_LIST, DEFAULT_REGION, getRestaurantRegion } from '../data/regions';
+import { REGIONS, REGION_LIST, DEFAULT_REGION, getRestaurantRegion, getRegionBudgetLimit } from '../data/regions';
 import PriceUpdateModal from './PriceUpdateModal';
 import AddRestaurantModal from './AddRestaurantModal';
 import TelegramConfigModal from './TelegramConfigModal';
@@ -81,7 +81,10 @@ export default function AdminDashboard({
     const topPicks = restaurants.filter(r => r.verifiedByUser || r.isTopPick).length;
     const totalMenus = restaurants.reduce((acc, r) => acc + (r.menus?.length || 0), 0);
     const budgetMenus = restaurants.reduce(
-      (acc, r) => acc + (r.menus?.filter(m => m.price <= 9000).length || 0),
+      (acc, r) => {
+        const limit = getRegionBudgetLimit(r);
+        return acc + (r.menus?.filter(m => m.price <= limit).length || 0);
+      },
       0
     );
     const avgPrice = total
@@ -355,7 +358,7 @@ export default function AdminDashboard({
           </div>
 
           <div className="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
-            <span className="text-[11px] sm:text-xs font-medium text-slate-400">9천원 이하 메뉴</span>
+            <span className="text-[11px] sm:text-xs font-medium text-slate-400">예산 이하 메뉴</span>
             <div className="mt-1 sm:mt-2 flex items-baseline gap-1.5">
               <span className="text-xl sm:text-3xl font-extrabold text-emerald-400 tabular-nums">{stats.budgetMenus}</span>
               <span className="text-[10px] sm:text-xs text-slate-400">/ {stats.totalMenus}개</span>
@@ -630,7 +633,8 @@ export default function AdminDashboard({
 
               <div className="divide-y divide-slate-800/80">
                 {filteredList.map((item, idx) => {
-                  const budgetMenus = item.menus?.filter((m) => m.price <= 9000) || [];
+                  const regionBudget = getRegionBudgetLimit(item);
+                  const budgetMenus = item.menus?.filter((m) => m.price <= regionBudget) || [];
                   const isVerified = item.verifiedByUser || item.isTopPick;
 
                   return (

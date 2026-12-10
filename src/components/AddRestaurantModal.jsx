@@ -24,6 +24,7 @@ export default function AddRestaurantModal({ onClose, onAdd, defaultRegion = DEF
   const [lng, setLng] = useState(initialCoords.lng);
 
   const activeRegion = REGIONS[region] || REGIONS[DEFAULT_REGION];
+  const regionBudget = activeRegion.budgetLimit || 9000;
 
   const handleRegionChange = (nextRegionId) => {
     setRegion(nextRegionId);
@@ -79,14 +80,14 @@ export default function AddRestaurantModal({ onClose, onAdd, defaultRegion = DEF
       lng: parseFloat(lng),
       phone: phone.trim() || '031-',
       naverMapUrl: `https://map.naver.com/p/search/${encodeURIComponent(`${name.trim()} ${activeRegion.name}`)}`,
-      budgetFriendly: validMenus.some((m) => m.price <= 9000),
+      budgetFriendly: validMenus.some((m) => m.price <= regionBudget),
       avgPrice: Math.round(validMenus.reduce((acc, c) => acc + c.price, 0) / validMenus.length),
       rating: 4.5,
       verifiedByUser: true,
       isTopPick: true,
       tags: tags
         ? tags.split(',').map((t) => t.trim()).filter(Boolean)
-        : ['9천원이하', `${activeRegion.stationName}점심`],
+        : [`${regionBudget.toLocaleString()}원이하`, `${activeRegion.stationName}점심`],
       description: description.trim() || '동료가 직접 등록한 가성비 맛집',
       menus: validMenus,
     };
@@ -101,7 +102,7 @@ export default function AddRestaurantModal({ onClose, onAdd, defaultRegion = DEF
         <div className="flex items-center justify-between pb-3 border-b border-gray-100">
           <div>
             <h2 className="text-xl font-bold text-gray-900">새로운 {activeRegion.stationName} 식당 등록</h2>
-            <p className="text-xs text-gray-500">{activeRegion.stationName} 9,000원 맵에 우리만의 맛집을 추가합니다.</p>
+            <p className="text-xs text-gray-500">{activeRegion.stationName} {regionBudget.toLocaleString()}원 맵에 우리만의 맛집을 추가합니다.</p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-xl hover:bg-gray-100 text-gray-400">
             <X className="w-5 h-5" />
@@ -197,7 +198,7 @@ export default function AddRestaurantModal({ onClose, onAdd, defaultRegion = DEF
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="font-bold text-gray-700">대표 메뉴 및 가격 (9,000원 이하 권장)</label>
+              <label className="font-bold text-gray-700">대표 메뉴 및 가격 ({regionBudget.toLocaleString()}원 이하 권장)</label>
               <button
                 type="button"
                 onClick={handleAddMenuRow}

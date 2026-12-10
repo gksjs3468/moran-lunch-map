@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { X, Plus, Trash2, CheckCircle2, AlertTriangle, Calendar } from 'lucide-react';
+import { getRegionBudgetLimit } from '../data/regions';
 
 export default function PriceUpdateModal({ restaurant, onClose, onSave }) {
+  const regionBudget = getRegionBudgetLimit(restaurant);
   const [menus, setMenus] = useState(
     restaurant.menus ? JSON.parse(JSON.stringify(restaurant.menus)) : []
   );
@@ -37,7 +39,7 @@ export default function PriceUpdateModal({ restaurant, onClose, onSave }) {
       id: `m-${Date.now()}`,
       name: newMenuName.trim(),
       price: priceNum,
-      isRecommended: priceNum <= 9000,
+      isRecommended: priceNum <= regionBudget,
       updatedDate: visitedDate,
     };
 
@@ -123,12 +125,12 @@ export default function PriceUpdateModal({ restaurant, onClose, onSave }) {
             </label>
             <div className="max-h-52 overflow-y-auto space-y-2 pr-1">
               {menus.map((menu) => {
-                const isUnder9k = menu.price <= 9000;
+                const isUnderBudget = menu.price <= regionBudget;
                 return (
                   <div
                     key={menu.id}
                     className={`flex items-center justify-between p-2.5 rounded-xl border transition ${
-                      isUnder9k
+                      isUnderBudget
                         ? 'bg-emerald-50/50 border-emerald-200'
                         : 'bg-gray-50 border-gray-200'
                     }`}
@@ -137,13 +139,13 @@ export default function PriceUpdateModal({ restaurant, onClose, onSave }) {
                       <span className="text-xs font-semibold text-gray-900 block truncate">
                         {menu.name}
                       </span>
-                      {isUnder9k ? (
+                      {isUnderBudget ? (
                         <span className="text-[10px] text-emerald-700 font-bold">
-                          ✨ 9천원 예산 통과!
+                          ✨ {regionBudget.toLocaleString()}원 예산 통과!
                         </span>
                       ) : (
                         <span className="text-[10px] text-red-500 font-semibold">
-                          ⚠️ 9천원 초과
+                          ⚠️ {regionBudget.toLocaleString()}원 초과
                         </span>
                       )}
                     </div>
@@ -177,7 +179,7 @@ export default function PriceUpdateModal({ restaurant, onClose, onSave }) {
           {/* 새 메뉴 추가 폼 */}
           <div className="bg-slate-50 p-3 rounded-2xl border border-gray-200">
             <span className="text-xs font-bold text-gray-700 block mb-2">
-              ➕ 새로운 9,000원 메뉴 추가
+              ➕ 새로운 {regionBudget.toLocaleString()}원 이하 메뉴 추가
             </span>
             <div className="flex gap-2">
               <input

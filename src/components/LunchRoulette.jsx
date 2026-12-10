@@ -22,7 +22,7 @@ export default function LunchRoulette({
     onClose();
   };
 
-  // 9,000원 이하 메뉴가 있는 식당만 후보로 추림
+  // 지역별 예산 한도 이하 메뉴가 있는 식당만 후보로 추림
   const candidates = restaurants.filter((r) =>
     r.menus.some((m) => m.price <= budgetLimit)
   );
@@ -63,7 +63,7 @@ export default function LunchRoulette({
       <div className="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-gray-100">
         <div className="flex justify-between items-center mb-4">
           <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">
-            <Sparkles className="w-3.5 h-3.5" /> 오늘의 9천원 점심 결정기
+            <Sparkles className="w-3.5 h-3.5" /> 오늘의 {budgetLimit.toLocaleString()}원 점심 결정기
           </div>
           <button
             onClick={onClose}
@@ -77,7 +77,7 @@ export default function LunchRoulette({
           오늘 뭐 먹을지 고민되시나요?
         </h3>
         <p className="text-xs text-gray-500 mb-6">
-          {regionName} 9,000원 이하 맛집 {candidates.length}곳 중 추천!
+          {regionName} {budgetLimit.toLocaleString()}원 이하 맛집 {candidates.length}곳 중 추천!
         </p>
 
         {/* 룰렛 결과 카드 */}

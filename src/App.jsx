@@ -591,7 +591,7 @@ export default function App() {
         <main
           className={`
             ${mobileTab === 'map' ? 'flex' : 'hidden'}
-            md:flex flex-1 h-full relative overflow-hidden bg-stone-100 flex-col
+            md:flex flex-1 min-w-0 w-full h-full relative overflow-hidden bg-stone-100 flex-col
           `}
         >
           {/* 데스크톱 좌측 목록 접기/펼치기 핸들 */}

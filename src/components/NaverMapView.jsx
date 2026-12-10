@@ -75,6 +75,7 @@ export default function NaverMapView({
   isAdmin = false,
   region = REGIONS[DEFAULT_REGION],
 }) {
+  const mapWrapperRef = useRef(null);
   const mapContainerRef = useRef(null);
   const naverMapInstance = useRef(null);
   const stationMarkerRef = useRef(null);
@@ -169,26 +170,50 @@ export default function NaverMapView({
   }, [sdkLoaded]);
 
   // 사이드바/상세 패널 토글로 지도 컨테이너 크기가 바뀔 때 네이버 지도 크기 재계산
+  // (map.setSize가 mapContainerRef에 고정 px를 설정하므로 반드시 외부 래퍼 mapWrapperRef를 관찰해야 함)
   useEffect(() => {
-    if (!sdkLoaded || !mapContainerRef.current || !naverMapInstance.current || !window.naver?.maps) return;
-    if (typeof ResizeObserver === 'undefined') return;
+    if (!sdkLoaded || !mapWrapperRef.current || !mapContainerRef.current || !naverMapInstance.current || !window.naver?.maps) return;
 
     const map = naverMapInstance.current;
+    const wrapper = mapWrapperRef.current;
     const container = mapContainerRef.current;
 
-    const observer = new ResizeObserver(() => {
+    const syncMapSize = () => {
       try {
-        const { width, height } = container.getBoundingClientRect();
-        if (width > 0 && height > 0 && typeof map.setSize === 'function') {
-          map.setSize(new window.naver.maps.Size(width, height));
+        const { width, height } = wrapper.getBoundingClientRect();
+        const w = Math.round(width);
+        const h = Math.round(height);
+        if (w > 0 && h > 0) {
+          container.style.width = `${w}px`;
+          container.style.height = `${h}px`;
+          if (typeof map.setSize === 'function') {
+            map.setSize(new window.naver.maps.Size(w, h));
+          }
+          if (window.naver?.maps?.Event?.trigger) {
+            window.naver.maps.Event.trigger(map, 'resize');
+          }
         }
       } catch {
         // ignore resize errors before map initialization settles
       }
+    };
+
+    syncMapSize();
+    const rafId = requestAnimationFrame(syncMapSize);
+
+    if (typeof ResizeObserver === 'undefined') {
+      return () => cancelAnimationFrame(rafId);
+    }
+
+    const observer = new ResizeObserver(() => {
+      syncMapSize();
     });
 
-    observer.observe(container);
-    return () => observer.disconnect();
+    observer.observe(wrapper);
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
   }, [sdkLoaded]);
 
   // 지역 변경 시 중심 좌표, 줌 및 지하철역 마커 갱신
@@ -534,7 +559,7 @@ export default function NaverMapView({
   })();
 
   return (
-    <div className="relative w-full h-full min-h-[350px] flex-1 overflow-hidden bg-stone-100 flex flex-col">
+    <div ref={mapWrapperRef} className="relative w-full min-w-0 h-full min-h-[350px] flex-1 overflow-hidden bg-stone-100 flex flex-col">
       {/* 지도 상단 오버레이 컨트롤 바 */}
       <div className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
         {/* 마커 겹침 방지 토글 칩: 추천 맛집만 깔끔하게 보기 / 전체 보기 */}
@@ -666,7 +691,9 @@ export default function NaverMapView({
 
       {/* 네이버 지도 컨테이너 (SDK 활성화 시) */}
       {clientId && !sdkError ? (
-        <div ref={mapContainerRef} className="w-full h-full flex-1" />
+        <div className="relative w-full min-w-0 h-full flex-1 overflow-hidden">
+          <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" />
+        </div>
       ) : (
         /* 네이버 API 키가 없거나 로드 전일 때 제공되는 친절한 대화형 가상 지역 지도 */
         <InteractiveMockMap

@@ -2,8 +2,9 @@ import { INITIAL_RESTAURANTS } from '../data/initialRestaurants';
 import { DEFAULT_REGION, REGIONS, getRestaurantRegion } from '../data/regions';
 import { telegramService } from './telegramService';
 
-const LEGACY_STORAGE_KEYS = ['moran_lunch_restaurants_v6', 'moran_lunch_restaurants_v5'];
-const STORAGE_KEY = 'moran_lunch_restaurants_v7';
+const LEGACY_STORAGE_KEYS = ['moran_lunch_restaurants_v7', 'moran_lunch_restaurants_v6', 'moran_lunch_restaurants_v5'];
+const STORAGE_KEY = 'moran_lunch_restaurants_v8';
+const KNOWN_INITIAL_IDS_KEY = 'moran_lunch_known_initial_ids_v1';
 const REGION_KEY = 'lunch_map_selected_region_v1';
 const HISTORY_KEY = 'moran_lunch_price_history_v1';
 const CLIENT_ID_KEY = 'naver_map_client_id_v1';
@@ -180,9 +181,41 @@ export const storageService = {
 
         initialList = [...customAdded, ...initialList];
         localStorage.setItem(STORAGE_KEY, JSON.stringify(initialList));
+        localStorage.setItem(KNOWN_INITIAL_IDS_KEY, JSON.stringify(Array.from(initialIds)));
         return initialList;
       }
-      return normalizeRestaurantList(JSON.parse(data));
+
+      const parsed = normalizeRestaurantList(JSON.parse(data));
+      const existingIds = new Set(parsed.map((r) => r.id));
+      let knownIds = new Set();
+      try {
+        const rawKnown = localStorage.getItem(KNOWN_INITIAL_IDS_KEY);
+        knownIds = rawKnown ? new Set(JSON.parse(rawKnown)) : new Set(existingIds);
+      } catch {
+        knownIds = new Set(existingIds);
+      }
+
+      // 새로 배포된 INITIAL_RESTAURANTS 항목 중 아직 브라우저가 본 적 없는 신규 ID 자동 병합
+      const newlyAddedFromBundle = normalizeRestaurantList(INITIAL_RESTAURANTS).filter(
+        (r) => r && r.id && !knownIds.has(r.id) && !existingIds.has(r.id)
+      );
+
+      if (newlyAddedFromBundle.length > 0) {
+        const merged = [...parsed, ...newlyAddedFromBundle];
+        const nextKnown = new Set([...knownIds, ...INITIAL_RESTAURANTS.map((r) => r.id)]);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        localStorage.setItem(KNOWN_INITIAL_IDS_KEY, JSON.stringify(Array.from(nextKnown)));
+        return merged;
+      }
+
+      if (!localStorage.getItem(KNOWN_INITIAL_IDS_KEY)) {
+        localStorage.setItem(
+          KNOWN_INITIAL_IDS_KEY,
+          JSON.stringify(INITIAL_RESTAURANTS.map((r) => r.id))
+        );
+      }
+
+      return parsed;
     } catch (e) {
       console.error('Failed to load restaurants from localStorage', e);
       return normalizeRestaurantList(INITIAL_RESTAURANTS);
@@ -198,6 +231,10 @@ export const storageService = {
         if (Array.isArray(list) && list.length > 0) {
           const normalized = normalizeRestaurantList(list);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+          localStorage.setItem(
+            KNOWN_INITIAL_IDS_KEY,
+            JSON.stringify(INITIAL_RESTAURANTS.map((r) => r.id))
+          );
           return normalized;
         }
       }
@@ -385,6 +422,10 @@ export const storageService = {
   resetToInitial: () => {
     const normalized = normalizeRestaurantList(INITIAL_RESTAURANTS);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    localStorage.setItem(
+      KNOWN_INITIAL_IDS_KEY,
+      JSON.stringify(INITIAL_RESTAURANTS.map((r) => r.id))
+    );
     return normalized;
   },
 

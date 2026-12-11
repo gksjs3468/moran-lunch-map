@@ -1,0 +1,58 @@
+name: Weekly Company Nearby Restaurant Check
+
+on:
+  schedule:
+    # 매주 월요일 오전 10:00 KST (UTC 01:00)
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  check-nearby-restaurants:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check new restaurants near 벌말로40번길 4-1
+        id: check
+        run: node scripts/checkNearbyRestaurants.js
+
+      - name: Verify production build when updated
+        if: steps.check.outputs.added_count != '0' && steps.check.outputs.added_count != ''
+        run: npm run build
+
+      - name: Commit and push newly discovered restaurants
+        if: steps.check.outputs.added_count != '0' && steps.check.outputs.added_count != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/db.json src/data/initialRestaurants.js
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): 주간 점검 - 회사 근처 신규 식당 ${{ steps.check.outputs.added_count }}곳 추가"
+            git push
+          fi
+
+      - name: Notify via GitHub Issue
+        if: steps.check.outputs.added_count != '0' && steps.check.outputs.added_count != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          REPORT_FILE="${RUNNER_TEMP}/nearby-check-report.md"
+          DATE_STR=$(TZ=Asia/Seoul date +%Y-%m-%d)
+          gh issue create \
+            --title "🍱 [${DATE_STR}] 회사 근처 신규 식당 ${{ steps.check.outputs.added_count }}곳 발견" \
+            --body-file "${REPORT_FILE}"

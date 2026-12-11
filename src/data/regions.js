@@ -44,7 +44,7 @@ export const REGIONS = {
       minLat: 37.4090,
       maxLat: 37.4180,
       minLng: 127.1210,
-      maxLng: 127.1395,
+      maxLng: 127.1415,
     },
     scrapeBounds: {
       minLat: 37.405,

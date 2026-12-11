@@ -2592,10 +2592,10 @@ export const INITIAL_RESTAURANTS = [
     "name": "야탑반점",
     "category": "중식",
     "address": "경기 성남시 분당구 매화로47번길 7 1층",
-    "lat": 37.414321,
-    "lng": 127.131543,
-    "phone": "",
-    "naverMapUrl": "https://map.naver.com/p/search/야탑반점",
+    "lat": 37.4116884,
+    "lng": 127.1332477,
+    "phone": "031-781-5882",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/2044341873",
     "budgetFriendly": true,
     "avgPrice": 8250,
     "rating": 4.5,
@@ -3460,5 +3460,611 @@ export const INITIAL_RESTAURANTS = [
       }
     ],
     "updatedAt": "2026-12-10"
+  },
+  {
+    "id": "yatap-34",
+    "region": "yatap",
+    "name": "샬롬돈까스 야탑직영3호점",
+    "category": "한식",
+    "address": "경기 성남시 분당구 벌말로40번길 5-1 야탑조합상가",
+    "lat": 37.4114996,
+    "lng": 127.1387196,
+    "phone": "031-702-6348",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/21166222",
+    "budgetFriendly": true,
+    "avgPrice": 9750,
+    "rating": 4.5,
+    "isTopPick": false,
+    "verifiedByUser": false,
+    "needsVerification": false,
+    "tags": [
+      "수제돈까스",
+      "벌말로40번길",
+      "야탑조합상가",
+      "1만원이하"
+    ],
+    "description": "벌말로40번길 4-1 바로 맞은편 야탑조합상가 1층! 돈가스 9,000원부터 매운·치즈·소시지돈가스(10,000원)까지 초근접 돈가스집.",
+    "menus": [
+      {
+        "id": "m-yt-34-1",
+        "name": "돈가스",
+        "price": 9000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-34-2",
+        "name": "매운돈가스",
+        "price": 10000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-34-3",
+        "name": "체다치즈돈가스",
+        "price": 10000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-34-4",
+        "name": "소시지돈가스",
+        "price": 10000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      }
+    ],
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "yatap-35",
+    "region": "yatap",
+    "name": "후라이보스 야탑직영점",
+    "category": "분식",
+    "address": "경기 성남시 분당구 벌말로 37 1층 6호",
+    "lat": 37.411394,
+    "lng": 127.1381406,
+    "phone": "031-707-3982",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/2066947652",
+    "budgetFriendly": true,
+    "avgPrice": 5400,
+    "rating": 4.4,
+    "isTopPick": false,
+    "verifiedByUser": false,
+    "needsVerification": false,
+    "tags": [
+      "떡볶이",
+      "꼬마김밥",
+      "우동",
+      "벌말로초근접"
+    ],
+    "description": "벌말로40번길 도보 1분 거리 종합분식점! 떡볶이(4,500원)·꼬마김밥(3,500원)·꼬치어묵우동·꿔바로우(7,000원) 등 가성비 분식.",
+    "menus": [
+      {
+        "id": "m-yt-35-1",
+        "name": "보스떡볶이",
+        "price": 4500,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-35-2",
+        "name": "꼬마김밥 (4pcs)",
+        "price": 3500,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-35-3",
+        "name": "순대 (+내장)",
+        "price": 5000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-35-4",
+        "name": "꼬치어묵우동",
+        "price": 7000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-35-5",
+        "name": "숙성 돈등심꿔바로우 (중)",
+        "price": 7000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      }
+    ],
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "yatap-36",
+    "region": "yatap",
+    "name": "스텔라떡볶이 경기분당야탑점",
+    "category": "분식",
+    "address": "경기 성남시 분당구 벌말로 41 1층 107호",
+    "lat": 37.4116811,
+    "lng": 127.1382137,
+    "phone": "",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/2034672986",
+    "budgetFriendly": true,
+    "avgPrice": 7900,
+    "rating": 4.3,
+    "isTopPick": false,
+    "verifiedByUser": false,
+    "needsVerification": false,
+    "tags": [
+      "스텔라떡볶이",
+      "벌말로41",
+      "분식",
+      "간편점심"
+    ],
+    "description": "성원프라자 1층(벌말로 41) 도보 1분! 스텔라 떡볶이 7,900원으로 가볍게 즐기기 좋은 분식 매장.",
+    "menus": [
+      {
+        "id": "m-yt-36-1",
+        "name": "스텔라 떡볶이",
+        "price": 7900,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      }
+    ],
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "yatap-37",
+    "region": "yatap",
+    "name": "오백국수 야탑점",
+    "category": "분식",
+    "address": "경기 성남시 분당구 벌말로 43",
+    "lat": 37.4118255,
+    "lng": 127.1382095,
+    "phone": "031-701-4868",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/36202861",
+    "budgetFriendly": true,
+    "avgPrice": 7600,
+    "rating": 4.5,
+    "isTopPick": false,
+    "verifiedByUser": false,
+    "needsVerification": false,
+    "tags": [
+      "멸치국수",
+      "칼국수",
+      "수제비",
+      "혼밥성지"
+    ],
+    "description": "대경오피스텔 1층(도보 1분)! 멸치국수 5,500원, 칼국수·수제비 7,500원~8,500원, 죽 7,000원의 직장인 단골 국수집.",
+    "menus": [
+      {
+        "id": "m-yt-37-1",
+        "name": "멸치국수",
+        "price": 5500,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-37-2",
+        "name": "비빔국수",
+        "price": 7500,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-37-3",
+        "name": "생칼국수",
+        "price": 7500,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-37-4",
+        "name": "얼큰칼국수",
+        "price": 8000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-37-5",
+        "name": "들깨칼국수",
+        "price": 8500,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-37-6",
+        "name": "칼만두국",
+        "price": 8500,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-37-7",
+        "name": "영양닭죽",
+        "price": 7000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      }
+    ],
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "yatap-38",
+    "region": "yatap",
+    "name": "한솥도시락 분당중탑점",
+    "category": "한식",
+    "address": "경기 성남시 분당구 벌말로 37",
+    "lat": 37.4113315,
+    "lng": 127.1379528,
+    "phone": "",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/13376451",
+    "budgetFriendly": true,
+    "avgPrice": 5980,
+    "rating": 4.3,
+    "isTopPick": false,
+    "verifiedByUser": false,
+    "needsVerification": false,
+    "tags": [
+      "도시락",
+      "치킨마요",
+      "가성비",
+      "초근접"
+    ],
+    "description": "벌말로 37(도보 1분) 한솥도시락! 빅치킨마요 4,600원, 돈까스도련님 5,200원, 동백 6,700원 등 초저가 든든 도시락.",
+    "menus": [
+      {
+        "id": "m-yt-38-1",
+        "name": "빅치킨마요",
+        "price": 4600,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-38-2",
+        "name": "돈까스 카레",
+        "price": 5100,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-38-3",
+        "name": "돈까스도련님",
+        "price": 5200,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-38-4",
+        "name": "치킨제육",
+        "price": 5500,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-38-5",
+        "name": "동백",
+        "price": 6700,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-38-6",
+        "name": "진달래",
+        "price": 8800,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      }
+    ],
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "yatap-39",
+    "region": "yatap",
+    "name": "가마솥순대국",
+    "category": "국밥",
+    "address": "경기 성남시 분당구 벌말로 47 명지그린프라자",
+    "lat": 37.4122289,
+    "lng": 127.1382262,
+    "phone": "031-702-6663",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/18488420",
+    "budgetFriendly": true,
+    "avgPrice": 10000,
+    "rating": 4.4,
+    "isTopPick": false,
+    "verifiedByUser": false,
+    "needsVerification": false,
+    "tags": [
+      "순대국",
+      "뼈해장국",
+      "벌말로47",
+      "도보2분"
+    ],
+    "description": "명지그린프라자 1층(도보 2분)! 순대국·뼈해장국 10,000원으로 가까운 거리에서 뜨끈하게 해장 및 식사하기 좋은 곳.",
+    "menus": [
+      {
+        "id": "m-yt-39-1",
+        "name": "순대국",
+        "price": 10000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-39-2",
+        "name": "뼈해장국",
+        "price": 10000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-39-3",
+        "name": "김치순대국",
+        "price": 11000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-39-4",
+        "name": "순대국(특)",
+        "price": 12000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      }
+    ],
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "yatap-40",
+    "region": "yatap",
+    "name": "뿅의전설 야탑 본점",
+    "category": "중식",
+    "address": "경기 성남시 분당구 야탑로139번길 2",
+    "lat": 37.4098138,
+    "lng": 127.134465,
+    "phone": "031-703-3062",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/19728310",
+    "budgetFriendly": true,
+    "avgPrice": 9000,
+    "rating": 4.6,
+    "isTopPick": false,
+    "verifiedByUser": false,
+    "needsVerification": false,
+    "tags": [
+      "수타면",
+      "손짜장",
+      "해물짬뽕",
+      "야탑인기맛집"
+    ],
+    "description": "리뷰 5,700건 이상의 야탑 대표 수타 중식 맛집(도보 6분)! 손짜장·짜장밥 9,000원, 해물짬뽕 12,000원.",
+    "menus": [
+      {
+        "id": "m-yt-40-1",
+        "name": "손짜장",
+        "price": 9000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-40-2",
+        "name": "짜장밥",
+        "price": 9000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-40-3",
+        "name": "물만두",
+        "price": 5000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-40-4",
+        "name": "해물짬뽕",
+        "price": 12000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      }
+    ],
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "yatap-41",
+    "region": "yatap",
+    "name": "명동칼국수 야탑점",
+    "category": "한식",
+    "address": "경기 성남시 분당구 장미로122번길 4 1층 명동칼국수",
+    "lat": 37.4128911,
+    "lng": 127.1342826,
+    "phone": "031-701-5570",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/18487479",
+    "budgetFriendly": true,
+    "avgPrice": 9200,
+    "rating": 4.4,
+    "isTopPick": false,
+    "verifiedByUser": false,
+    "needsVerification": false,
+    "tags": [
+      "칼국수",
+      "왕만두국",
+      "떡국",
+      "1만원이하"
+    ],
+    "description": "장미로122번길(도보 6분) 칼국수·만두 전문점! 명동칼국수·왕만두국·떡국 9,000원, 얼큰 명칼국수·떡왕만두국 9,500원.",
+    "menus": [
+      {
+        "id": "m-yt-41-1",
+        "name": "명동칼국수",
+        "price": 9000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-41-2",
+        "name": "얼큰 명칼국수",
+        "price": 9500,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-41-3",
+        "name": "왕만두국",
+        "price": 9000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-41-4",
+        "name": "떡왕만두국",
+        "price": 9500,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-41-5",
+        "name": "떡국",
+        "price": 9000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      }
+    ],
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "yatap-42",
+    "region": "yatap",
+    "name": "신김밥천국",
+    "category": "분식",
+    "address": "경기 성남시 분당구 매화로 56",
+    "lat": 37.4124453,
+    "lng": 127.1341005,
+    "phone": "031-709-6688",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/1820574914",
+    "budgetFriendly": true,
+    "avgPrice": 6900,
+    "rating": 4.3,
+    "isTopPick": false,
+    "verifiedByUser": false,
+    "needsVerification": false,
+    "tags": [
+      "김밥",
+      "찌개",
+      "덮밥",
+      "가성비만능"
+    ],
+    "description": "매화로 56(도보 6분)! 야채김밥 4,000원부터 잔치국수·쫄면 7,000원, 김치찌개·제육덮밥·돈가스 8,000원까지 메뉴가 다양한 분식·한식집.",
+    "menus": [
+      {
+        "id": "m-yt-42-1",
+        "name": "야채김밥",
+        "price": 4000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-42-2",
+        "name": "참치김밥",
+        "price": 5000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-42-3",
+        "name": "라면",
+        "price": 4500,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-42-4",
+        "name": "잔치국수",
+        "price": 7000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-42-5",
+        "name": "김치찌개",
+        "price": 8000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-42-6",
+        "name": "제육덮밥",
+        "price": 8000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-42-7",
+        "name": "돈가스",
+        "price": 8000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-42-8",
+        "name": "뚝배기불고기",
+        "price": 8500,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      }
+    ],
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "yatap-43",
+    "region": "yatap",
+    "name": "나진국밥 분당야탑점",
+    "category": "국밥",
+    "address": "경기 성남시 분당구 매화로 56 1층 103호, 104호",
+    "lat": 37.4125397,
+    "lng": 127.1340962,
+    "phone": "031-708-0109",
+    "naverMapUrl": "https://map.naver.com/p/entry/place/1608631238",
+    "budgetFriendly": true,
+    "avgPrice": 10000,
+    "rating": 4.5,
+    "isTopPick": false,
+    "verifiedByUser": false,
+    "needsVerification": false,
+    "tags": [
+      "국밥",
+      "하얀국밥",
+      "황태해장국",
+      "매화로56"
+    ],
+    "description": "매화로 56(도보 6분)! 국밥·하얀국밥·황태해장국 모두 10,000원으로 깔끔하게 즐기는 국밥 전문점.",
+    "menus": [
+      {
+        "id": "m-yt-43-1",
+        "name": "국밥",
+        "price": 10000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-43-2",
+        "name": "하얀국밥",
+        "price": 10000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-43-3",
+        "name": "황태해장국",
+        "price": 10000,
+        "isRecommended": true,
+        "updatedDate": "2026-12-11"
+      },
+      {
+        "id": "m-yt-43-4",
+        "name": "특국밥",
+        "price": 12000,
+        "isRecommended": false,
+        "updatedDate": "2026-12-11"
+      }
+    ],
+    "updatedAt": "2026-12-11"
   }
 ];
